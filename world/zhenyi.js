@@ -31,7 +31,9 @@
             stages: [
                 stage(1, "利剑问锋", "precision", "利剑"),
                 stage(2, "软剑回环", "counter", "软剑"),
-                stage(3, "重剑负山", "burst", "重剑"),
+                // 重剑：化身改用玄铁剑法、内力 3000 万、无视防御合计 30%；本场双方都「沉重」，出招时间固定 4 秒（见 zhenyi_trial.js）
+                stage(3, "重剑负山", "burst", "重剑", { avatar_sword: "xuantiejianfa", avatar_stats: { max_mp: 30000000 }, fixed_releasetime: 4000, avatar_diff_fy: 30,
+                    ignore_puzzle_hp: true }),   // 旧版献祭抉择（化身气血 80% / 60%）作废，老档的记录一并忽略
                 // 木剑：考校悟性（先天悟性 × 后天悟性 ≥ 10 万），再接一剑（最大气血 100%，只受伤害减免影响）
                 stage(4, "木剑守拙", "insight", "木剑"),
                 // 第五关的化身就是剑魔本人，使独孤剑诀
@@ -388,7 +390,7 @@
     }
     function trialHpScale(me, data, intent) {
         var scale = data.trialHpScale || 1;
-        var pct = parseInt(me && me.query_temp("zy_pzhp_" + token(data.key, intent.id), 0)) || 0;
+        var pct = intent.ignore_puzzle_hp ? 0 : (parseInt(me && me.query_temp("zy_pzhp_" + token(data.key, intent.id), 0)) || 0);
         if (pct > 0) scale *= pct / 100;
         return scale;
     }
@@ -462,6 +464,7 @@
         me.remove_temp("zy_trial_entering");
         me.remove_temp("zy_trial_control_cd");
         if (me.remove_status) me.remove_status("zy_trial_control", true);
+        if (me.remove_status) me.remove_status("zy_chenzhong", true);   // 重剑关的「沉重」只在本场试炼有效
     }
 
     function sameTrialPlayer(owner, me) {

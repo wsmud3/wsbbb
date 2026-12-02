@@ -56,7 +56,7 @@ this.pfm = {
 						is_busy: true,
 						duration: Math.min(6000 + parseInt(lv * 5), 11000),
 						downside: true,
-					});
+					}, me);
 				}
 				me.end_attack(target)
 			},

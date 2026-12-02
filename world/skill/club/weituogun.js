@@ -57,7 +57,7 @@ this.pfm = {
                     duration: t,
                     downside: true,
                     desc: "你手忙脚乱无法招架，攻击"
-                });
+                }, me);
             }
 
         },

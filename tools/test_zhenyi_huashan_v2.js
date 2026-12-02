@@ -96,34 +96,48 @@ assert.strictEqual(Z.values_for(Z.DATA.WUDANG, Z.DATA.WUDANG.list[0], 10).damage
     assert.strictEqual(Z.puzzle_solved(other, HS, 1), false, "机关进度按玩家记录，互不影响");
     const veteran = huashan(5);
     assert.strictEqual(Z.puzzle_solved(veteran, HS, 1), true, "已领悟无剑的老角色视为五处机关都已解");
-    Z.solve_puzzle(me, "jz", 3, { hp: 60 });
-    assert.strictEqual(Z.trial_hp_scale(me, HS, stage(3)), HS.trialHpScale * 0.6, "献祭抉择影响化身气血");
+    Z.solve_puzzle(me, "jz", 3, { hp: 60 });   // 老档里旧版献祭留下的记录
+    assert.strictEqual(Z.trial_hp_scale(me, HS, stage(3)), HS.trialHpScale, "重剑关不再因献祭削弱化身，旧记录作废");
+    assert.ok(stage(3).avatar_sword === "xuantiejianfa" && stage(3).avatar_stats.max_mp === 30000000 && stage(3).fixed_releasetime === 4000 && stage(3).avatar_diff_fy === 30, "重剑化身：玄铁剑法、内力 3000 万、无视防御 30%、出招固定 4 秒");
     assert.strictEqual(Z.trial_hp_scale(me, HS, stage(2)), HS.trialHpScale);
 
     // 房间脚本：利剑阁 / 软剑阁 走一遍
     function loadRoom(file) {
-        const room = { actions: {}, inherits() {}, add_action(c, n, f) { this.actions[c] = f; }, set_npc() {}, set_item() {} };
+        const room = { actions: {}, acts: {}, items: {}, inherits() {}, set_npc() {},
+            add_action(c, n, f) { this.actions[c] = f; return (this.acts[c] = { name: n, action: f }); },
+            set_item(id, name, desc, cmds) { const it = { id, name, desc }; this.items[id] = it; (cmds || []).forEach(c => { this.actions[c[0]] = c[2]; }); return it; } };
         new Function("WORLD", "WEAPON_TYPE", fs.readFileSync(path.join(__dirname, "../world/map/jz", file), "utf8")).call(room, WORLD, WEAPON_TYPE);
         return room;
     }
     const lj = loadRoom("lijiange.js"), p = huashan(1); delete p.temp.zy_jz_1;
-    lj.actions.jz_walls.call(lj, p);
+    const BEAST = { east: "苍龙", west: "猛虎", south: "朱雀", north: "玄武" };
+    let desc = JSON.parse(lj.items.jz_lijian.query_desc(p)).desc;
     const answer = p.temp.zy_pzs_jz_1, wrong = ["east", "south", "west", "north"].find(d => d !== answer);
-    assert.ok(p.messages.pop().includes("径直穿过"), "察看四壁时给出正确提示");
-    assert.strictEqual(p.commands.pop().length, 8, "给出四个方向按钮");
-    assert.strictEqual(lj.zy_puzzle(p, wrong), false);
-    assert.ok(p.hp < p.max_hp, "选错受剑气所伤");
-    lj.actions.jz_walls.call(lj, p);
-    assert.ok(lj.zy_puzzle(p, p.temp.zy_pzs_jz_1));
+    assert.ok(desc.includes(BEAST[answer]), "点利剑看到四象玉雕");
+    assert.ok(!/东|南|西|北壁/.test(desc.replace(/日出|日落/g, "")), "提示里不直接写方位");
+    assert.ok(lj.items.jz_wall_east && lj.items.jz_wall_north, "四面墙可点");
+    assert.strictEqual(lj.actions.jz_knock.call(lj, p, "jz_wall_" + wrong), false);
+    assert.ok(p.hp < p.max_hp, "叩错受剑气所伤");
+    JSON.parse(lj.items.jz_lijian.query_desc(p));
+    assert.ok(lj.actions.jz_knock.call(lj, p, "jz_wall_" + p.temp.zy_pzs_jz_1));
     assert.ok(Z.puzzle_solved(p, HS, 1), "利剑阁解开");
+    assert.ok(!lj.acts.jz_replay.visible(p), "没打过剑冢看不到剑冢重游");
+    assert.ok(lj.acts.jz_replay.visible(huashan(5)), "打过剑冢能看到剑冢重游");
 
     const rj = loadRoom("ruanjiange.js"), q = huashan(2); delete q.temp.zy_jz_2;
-    rj.actions.jz_sword.call(rj, q);
+    let ph = JSON.parse(rj.items.jz_ruanjian.query_desc(q)).desc;
     const seq = q.temp.zy_pzs_jz_2.split(",").map(Number);
-    assert.strictEqual(rj.zy_puzzle(q, String((seq[0] + 1) % 9 === seq[0] ? 0 : [0,1,2,3,4,5,6,7,8].find(n => n !== seq[0]))), false, "踩错重置");
-    rj.actions.jz_sword.call(rj, q);
-    q.temp.zy_pzs_jz_2.split(",").forEach(n => rj.zy_puzzle(q, n));
-    assert.ok(Z.puzzle_solved(q, HS, 2), "软剑阁按序踩完解开");
+    assert.strictEqual(ph.split("\n").length >= 6, true, "点软剑看到五段幻影");
+    assert.ok(!/总诀式|破.式/.test(ph), "幻影不直接点出式名");
+    assert.strictEqual(rj.actions.jz_step.call(rj, q, "jz_brick_" + [0,1,2,3,4,5,6,7,8].find(n => n !== seq[0])), false, "踏错重新出题");
+    JSON.parse(rj.items.jz_ruanjian.query_desc(q));
+    q.temp.zy_pzs_jz_2.split(",").forEach(n => rj.actions.jz_step.call(rj, q, "jz_brick_" + n));
+    assert.ok(Z.puzzle_solved(q, HS, 2), "软剑阁按序踏完解开");
+
+    const zj = loadRoom("zhongjiandian.js"), r3 = huashan(3); delete r3.temp.zy_jz_3;
+    assert.deepStrictEqual(Object.keys(zj.actions), ["jz_press"], "重剑殿只剩一个「以掌按印」");
+    zj.actions.jz_press.call(zj, r3);
+    assert.ok(Z.puzzle_solved(r3, HS, 3) && r3.hp === r3.max_hp * 0.7, "按血印耗三成气血开门");
 
     const mj = loadRoom("mujiange.js"), w = huashan(4); delete w.temp.zy_jz_4;
     w.query_weapon = () => ({ weapon_type: 1 });
@@ -265,7 +279,10 @@ assert.strictEqual(Z.values_for(Z.DATA.WUDANG, Z.DATA.WUDANG.list[0], 10).damage
     assert.strictEqual(n.max_hp, Math.floor(12000000 * HS.trialHpScale));
     assert.ok(!/抉择影响/.test(n.desc), "未做抉择时化身描述不提抉择");
     { const m2 = huashan(3); m2.temp.zy_pzhp_jz_3 = 60; const n2 = npc(); n2.init_trial(m2, HS, stage(3));
-      assert.ok(n2.desc.includes("化身气血为原本的60%"), "献祭后化身描述写明气血比例"); }
+      assert.ok(!/抉择影响/.test(n2.desc), "重剑化身不受旧献祭记录影响");
+      assert.strictEqual(n2.max_mp, 30000000, "重剑化身内力 3000 万");
+      const heavy = x => x.status.find(st => st.id === "zy_chenzhong");
+      assert.ok(heavy(m2) && heavy(m2).prop.fixed_releasetime === 4000 && heavy(n2) && heavy(n2).prop.fixed_releasetime === 4000, "双方沉重，出招固定 4 秒"); }
     run(5000);
     assert.ok(n.v2.guard, "开场后凝聚剑罡");
     { const h0 = n.hp; n.add_hp(-1000); assert.strictEqual(h0 - n.hp, 200, "剑罡期间伤害降低 80%（挂在 add_hp，damage2/3 也绕不过）"); }

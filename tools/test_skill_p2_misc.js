@@ -219,6 +219,24 @@ async function main() {
         assert.strictEqual(onHit.length, 4);
     });
 
+    await check("忙乱：绿柳剑法对 NPC 也生效且不会被状态重算清掉；挂忙乱时带上施法者，忙乱时间加成生效", () => {
+        const a = mkUser(), b = mkUser(); learn(a, {}, 1000); learn(b, {}, 100); fight(a, b);
+        b.is_player = false;   // 玩家用绿柳剑法打 NPC
+        const room = { items: [a, b], is_fb: () => false }; a.environment = b.environment = room;
+        a.do_attack = () => 1; a.end_attack = () => true;
+        SKILL.get("lvliu_sword").pfm[Object.keys(SKILL.get("lvliu_sword").pfm)[0]].use(a, b, 1000);
+        assert.ok(b.is_busy > 0 && statusOf(b, "lvliu_sword_busy").is_busy, "NPC 被忙乱");
+        b.add_status({ id: "tmp_any", name: "", duration: 1000, prop: {} }); b.remove_status("tmp_any", true);
+        assert.ok(b.is_busy > 0, "别的状态增删后忙乱仍在");
+        // 施法者的忙乱时间加成（busy_per）通过 add_status 的第二个参数生效
+        const c = mkUser(), d = mkUser(); learn(c, {}, 1000); learn(d, {}, 100); fight(c, d);
+        c.add_status({ id: "bp", name: "", duration: 0, prop: { busy_per: 50 } });
+        c.do_attack = () => 1; c.end_attack = () => true;
+        SKILL.get("shenlongjian").pfm[Object.keys(SKILL.get("shenlongjian").pfm)[0]].use(c, d, 1000);
+        const st = d.status.find(s => s.is_busy);
+        assert.ok(st && st.duration === 7500, "神龙剑 1000 级忙乱 5 秒，施法者 +50% 为 7.5 秒：" + (st && st.duration));
+    });
+
     console.log((failed ? "P2 杂项测试失败 " : "P2 杂项测试通过 ") + passed + "/" + (passed + failed));
     process.exit(failed ? 1 : 0);
 }

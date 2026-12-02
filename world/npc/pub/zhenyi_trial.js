@@ -56,6 +56,8 @@ this.init_trial = function (player, data, intent) {
     var stats = WORLD.ZHENYI.trial_stats(intent);
     var rule = intent.mode === "endure" ? "坚持45秒即可通过。" : (intent.mode === "insight" ? "" : ("须在" + Math.floor(stats.timeout / 1000) + "秒内击败化身。"));
     if (intent.mode === "resource") rule += "期间每5秒损失最大内力的2%。";
+    // 关卡可指定化身的无视防御总值（重剑关 30%），描述与实际一致
+    this.trial_diff_fy = intent.avatar_diff_fy != null ? intent.avatar_diff_fy : null;
     if (this.trial_v2) rule += this.v2_rule_text(intent.mode);
     this.desc = "这是【" + intent.trial + "】凝成的武意化身。" + rule +
         // 关卡（如剑冢五关）不对应单独的真意效果，不附真意说明。
@@ -145,6 +147,22 @@ this.init_trial = function (player, data, intent) {
         if (as.max_hp) this.max_hp = this.hp = as.max_hp;
         if (as.max_mp) this.max_mp = this.mp = as.max_mp;
     }
+    // 关卡指定的无视防御总值（含技能面板自带的部分），在最后统一补齐
+    if (this.trial_diff_fy != null && this.add_prop && this.query_prop) {
+        this.add_prop("diff_fy_per", this.trial_diff_fy - (this.query_prop("diff_fy_per") || 0));
+        this.recount();
+    }
+    // 关卡要求固定出招时间（重剑关「沉重」）：试炼者与化身同样固定，不受任何减出招效果影响；试炼结束由 clearTrialTemps 移除
+    if (intent.fixed_releasetime > 0) {
+        var heavy = function () {
+            return { id: "zy_chenzhong", name: "沉重", desc: "重剑之意压身，出招时间固定为" + (intent.fixed_releasetime / 1000) + "秒，不受任何减出招效果影响",
+                duration: 0, no_clear: true, prop: { fixed_releasetime: intent.fixed_releasetime } };
+        };
+        player.remove_status("zy_chenzhong", true);
+        player.add_status(heavy());
+        this.add_status(heavy());
+        player.notify("<hiy>重剑之意如山压落，你只觉周身沉重，一招一式都快不起来了。</hiy>");
+    }
     if (this.trial_mode === "jianmo") this.jianmo_start();
 };
 
@@ -155,7 +173,8 @@ this.v2_strike_pct = function () { return modeValue(V2.STRIKE_PCT, this.trial_mo
 // 说明文字一律由 V2 参数生成，避免描述与实装分叉。
 this.v2_rule_text = function (mode) {
     var strike = pct(modeValue(V2.STRIKE_PCT, mode));
-    return this.v2_mode_text(mode, strike) + (V2.DIFF_FY_PER ? "化身剑意凌厉，自带" + V2.DIFF_FY_PER + "%无视防御。" : "");
+    var fy = this.trial_diff_fy != null ? this.trial_diff_fy : V2.DIFF_FY_PER;
+    return this.v2_mode_text(mode, strike) + (fy ? "化身剑意凌厉，自带" + fy + "%无视防御。" : "");
 };
 this.v2_mode_text = function (mode, strike) {
     if (mode === "insight") return "化身不与你相斗，只考校你的悟性。";
@@ -301,6 +320,17 @@ this.jianmo_start = function () {
     var now = Date.now();
     this.jm = { guard: false, guardEnd: 0, nextGuard: now + JIANMO.GUARD_EVERY, cdUntil: 0, hits: 0, finalAt: 1 - JIANMO.FINAL_STEP };
     this.jm_handler = this.call_out(this.jianmo_tick, 500);
+    // 开战描写：剑魔第一次与挑战者交手时吟出独孤九剑总诀（随后招架中的「破字诀」会打落对方兵刃）
+    var self = this, begin = this.begin_attack;
+    this.begin_attack = function (target, type) {
+        var first = !self.jm_intro && target && target.is_player;
+        var r = begin.apply(this, arguments);
+        if (first) {
+            self.jm_intro = true;
+            self.send_room("<hiw>$N长剑斜指地面，口中缓缓吟出独孤九剑的总诀。诀文一字一句落入耳中，$n只觉自己周身的招式破绽竟被一一道破——剑意如水银泻地，无孔不入，$n手中兵刃隐隐发颤，竟似要脱手而去！</hiw>", target);
+        }
+        return r;
+    };
 };
 this.jianmo_tick = function () {
     this.jm_handler = null;

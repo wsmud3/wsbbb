@@ -48,7 +48,7 @@
 							is_busy: true,
 							duration: Math.min(parseInt(lv * 5), 10000),
 							downside: true,
-						});
+						}, me);
 					}
 					me.end_attack(target)
 				},

@@ -1,4 +1,7 @@
 PERFORM.prototype.query_releasetime = function (me, lv) {
+    // 固定出招时间（如剑冢重剑关的「沉重」）：不受任何减出招效果影响
+    var fixed = me && me.query_prop ? me.query_prop("fixed_releasetime") || 0 : 0;
+    if (fixed > 0) return fixed;
     var rtime = this.release_time;
     if (!(rtime >= 0)) rtime = me.gjsd;
 

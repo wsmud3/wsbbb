@@ -194,7 +194,7 @@ return this.send("出现错误，请联系管理员报告BUG，谢谢！");
 this.environment = rm;
 }
 
-try { this.send(this.environment.to_json()); } catch (e) {}
+try { this.send(this.environment.to_json(this)); } catch (e) {}
 try { this.environment.send_exits(this); } catch (e) {}
 try { this.send(this.environment.items_to_json()); } catch (e) {}
 try { this.send_room(this.name + "重新连线。"); } catch (e) {}

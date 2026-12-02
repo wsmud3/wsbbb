@@ -20,7 +20,7 @@ ROOM.prototype.do_leave = function (obj, dir, leave_msg) {
 ROOM.prototype.do_enter = function (obj, isshow, in_msg) {
     this.on_before_enter && this.on_before_enter(obj);
     if (obj.is_player) {
-        obj.send(this.to_json());
+        obj.send(this.to_json(obj));
         this.send_exits(obj);
     }
     this.item_changed(obj, true, in_msg);
@@ -299,8 +299,21 @@ ROOM.prototype.exitsto_roomjson = function () {
     this.room_exits_json = JSON.stringify(obj);
     return this.room_exits_json;
 }
-ROOM.prototype.to_json = function () {
-    if (this.json) return this.json;
+// 房间动作按玩家显示：add_action 返回的动作对象上设 visible(玩家) 函数，返回假则该玩家看不到这个按钮
+// （命令本身仍可执行，动作函数里须自行判断条件）。房间里有这种动作时，按钮按玩家现算、不走缓存。
+ROOM.prototype.has_conditional_actions = function () {
+    if (!this.actions) return false;
+    for (var cmd in this.actions) if (typeof this.actions[cmd].visible === "function") return true;
+    return false;
+}
+ROOM.prototype.action_visible = function (cmd, viewer) {
+    var act = this.actions && this.actions[cmd];
+    if (!act || typeof act.visible !== "function") return true;
+    return !!(viewer && act.visible(viewer));
+}
+ROOM.prototype.to_json = function (viewer) {
+    var conditional = this.has_conditional_actions();
+    if (this.json && !conditional) return this.json;
     var obj = {};
     obj.type = "room";
     obj.path = this.path;
@@ -310,7 +323,7 @@ ROOM.prototype.to_json = function () {
     if (this.actions) {
         for (var cmd in this.actions) {
             var name = this.actions[cmd].name;
-            if (name)
+            if (name && this.action_visible(cmd, viewer))
                 obj.commands.push({
                     cmd: cmd,
                     name: name
@@ -330,18 +343,21 @@ ROOM.prototype.to_json = function () {
             name: "完成副本"
         });
     }
-    this.json = JSON.stringify(obj);
-    return this.json;
+    var json = JSON.stringify(obj);
+    if (!conditional) this.json = json;
+    return json;
 
 }
-ROOM.prototype.query_commands = function () {
-    if (this.commands_json) return this.commands_json;
+ROOM.prototype.query_commands = function (viewer) {
+    var conditional = this.has_conditional_actions();
+    if (this.commands_json && !conditional) return this.commands_json;
     var json = {};
     json.type = "command";
 
     json.commands = [];
     if (this.actions) {
         for (var cmd in this.actions) {
+            if (!this.action_visible(cmd, viewer)) continue;
             json.commands.push({
                 name: this.actions[cmd].name,
                 cmd: cmd
@@ -352,8 +368,9 @@ ROOM.prototype.query_commands = function () {
         json.commands.push({ name: "完成副本", cmd: "zhenyi trial_complete" });
     }
 
-    this.commands_json = JSON.stringify(json)
-    return this.commands_json;
+    var str = JSON.stringify(json);
+    if (!conditional) this.commands_json = str;
+    return str;
 }
 ROOM.prototype.refresh = function (obj) {
     this.json = null;
@@ -368,7 +385,7 @@ ROOM.prototype.refresh = function (obj) {
     if (obj) {
         for (var i = 0; i < this.items.length; i++) {
             if (this.items[i].is_player) {
-                this.items[i].send(this.to_json());
+                this.items[i].send(this.to_json(this.items[i]));
                 this.send_exits(this.items[i]);
                 this.items[i].send(this.items_to_json());
             }

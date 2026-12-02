@@ -48,7 +48,7 @@ this.pfm = {
 						is_busy: true,
 						duration: Math.min(5000 + parseInt(lv * 5), 10000) + me.query_prop("qffc_ml"),
 						downside: true,
-					});
+					}, me);
 				}
 				me.end_attack(target)
 },

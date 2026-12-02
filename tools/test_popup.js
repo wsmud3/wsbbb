@@ -55,6 +55,22 @@ async function main() {
         f.popup({ buttons: [["dc x lianyao", "炼"]] });
         assert.strictEqual(JSON5.parse(sent[0]).items[0].cmd, "dc x lianyao");
     });
+    check("房间按钮按玩家显示：动作带 visible 时按玩家现算，不影响别的按钮", () => {
+        const room = Object.create(ROOM.prototype);
+        room.path = "test/room"; room.long_name = "测试"; room.desc = ""; room.parent = { not_fb: true };
+        room.add_action("open", "人人可见", () => true);
+        room.add_action("secret", "只给通关者", () => true).visible = p => !!p.cleared;
+        const a = { cleared: true }, b = { cleared: false };
+        const names = j => JSON.parse(j).commands.map(c => c.name);
+        assert.ok(names(room.to_json(a)).includes("只给通关者") && names(room.to_json(a)).includes("人人可见"));
+        assert.ok(!names(room.to_json(b)).includes("只给通关者") && names(room.to_json(b)).includes("人人可见"));
+        assert.ok(!names(room.query_commands(b)).includes("只给通关者") && names(room.query_commands(a)).includes("只给通关者"));
+        assert.ok(!names(room.to_json()).includes("只给通关者"), "不传玩家时按看不到处理");
+        const plain = Object.create(ROOM.prototype); plain.path = "test/plain"; plain.long_name = "普通"; plain.desc = ""; plain.parent = { not_fb: true };
+        plain.add_action("x", "普通按钮", () => true);
+        assert.strictEqual(plain.to_json(a), plain.to_json(b), "没有条件按钮的房间照旧缓存");
+    });
+
     console.log((failed ? "浮窗测试失败 " : "浮窗测试通过 ") + passed + "/" + (passed + failed));
     process.exit(failed ? 1 : 0);
 }
