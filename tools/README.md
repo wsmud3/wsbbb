@@ -80,3 +80,26 @@
 - `clean_vite_assets.js`
 - `restart.sh`
 - `production_upgrade.py`
+
+## 6. 开发辅助工具
+
+| 命令 | 用途 |
+|---|---|
+| `npm run test:all` | 统一测试入口：自动发现 `tools/` 下的 `test_*`、`validate_*` 等脚本并行跑完汇总（约 15 秒）。`node tools/run_tests.js lianyao` 只跑文件名含关键字的；`--list` 只列出；需要外部服务的 `test_sws_e2e.js` 自动跳过 |
+| `npm run lint` | ESLint，只开能直接抓 bug 的规则（未定义变量、重复键、自赋值、不可达代码等）。引擎全局自动从 `os/`、`world/extends/` 扫描；源码需要引擎清洗才能运行的老文件，会先按引擎的 `sanitizeScript` 清洗再检查。配置见根目录 `eslint.config.js` |
+| `npm run audit:skills` | 技能与装备写法审计：`audit/audit_constants.js` 引用了不存在的常量（如 `WEAPON_TYPE.UNARMED`）；`audit/audit_busy.js` 忙乱写法（手写标记、漏 `is_busy`、没传施法者）；`audit/audit_combat_text.js` 战斗描写里写了数值。各脚本加 `--strict` 时有发现即失败 |
+| `npm run probe -- …` | 技能试打（`probe_skill.js`）：在真实引擎里让施法者对目标放绝招、平 A 或对打一段时间，统计伤害与击杀。角色可以是按境界构造的玩家、真意试炼化身、任意 NPC；可改面板（`--target.set max_hp=750万`）、加属性（`--target.buff diff_sh_per2=99`）、目标不死只量伤害（`--target.nodie`）。`--patch 文件.js` 在试打前执行临时改动（改技能、关卡配置、公式），不必改仓库文件，示例见 `probes/example_patch.js`。完整参数见脚本开头 |
+| `npm run read:xlsx -- 文件.xlsx` | 读取 Excel / CSV 设计表（SheetJS），可输出 JSON；脚本里可 `require("./tools/read_xlsx.js").readTable(file)` |
+| `npm run extract:rar -- 文件.rar 目录` | 解压 RAR（如原版框架 `wsmud2.rar`）到仓库外的空目录，用于对照原版代码；压缩包内容按不可信数据处理，只读不运行 |
+
+试打示例：
+
+```bash
+# 剑冢重剑化身对 750 万血、防御 2 万、免伤 20% 的武帝玩家放海潮汹涌，试 10 次，只量伤害
+npm run probe -- --caster trial:jz:3 --target player --skill xuantiejianfa --pfm haichao --times 10 \
+  --target.set max_hp=750万 --target.set fy=20000 --target.set diff_sh_per=20 --target.nodie --segments
+# 临时把化身内力改成 1000 万再试（只在这次进程里生效）
+npm run probe -- --caster trial:jz:3 --target player --skill xuantiejianfa --pfm haichao --patch tools/probes/example_patch.js
+# 剑魔与武帝玩家对打 60 秒
+npm run probe -- --caster trial:jz:5 --target player --fight 60 --target.nodie
+```

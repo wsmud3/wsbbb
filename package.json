@@ -26,7 +26,13 @@
     "audit": "npm run audit:buttons && npm run audit:messages && npm run audit:callsites",
     "test:chattext": "node -e \"console.log('用浏览器打开 tools/test_chat_text.html 查看结果')\"",
     "check:repo": "node tools/check_repo_ownership.js",
-    "check:repo:fix": "node tools/check_repo_ownership.js --fix"
+    "check:repo:fix": "node tools/check_repo_ownership.js --fix",
+    "test:all": "node tools/run_tests.js",
+    "lint": "eslint os world",
+    "probe": "node tools/probe_skill.js",
+    "audit:skills": "node tools/audit/audit_constants.js && node tools/audit/audit_busy.js && node tools/audit/audit_combat_text.js",
+    "read:xlsx": "node tools/read_xlsx.js",
+    "extract:rar": "node tools/extract_rar.js"
   },
   "author": "",
   "license": "ISC",
@@ -47,7 +53,11 @@
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
-    "typescript": "^6.0.3"
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "node-unrar-js": "^2.0.2",
+    "typescript": "^6.0.3",
+    "xlsx": "^0.18.5"
   },
   "allowScripts": {
     "better-sqlite3@12.10.0": true
