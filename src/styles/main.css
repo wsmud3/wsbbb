@@ -797,3 +797,10 @@
     border-radius: 0.25em;
     border-radius: 0.25em;
 }
+
+/* 房间描述里可点的文字（谜题线索、可互动的物件等）：加下划线，提示玩家可以点开看看 */
+.room_desc [cmd] {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+}

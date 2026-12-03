@@ -116,10 +116,10 @@ assert.strictEqual(Z.values_for(Z.DATA.WUDANG, Z.DATA.WUDANG.list[0], 10).damage
     assert.ok(desc.includes(BEAST[answer]), "点利剑看到四象玉雕");
     assert.ok(!/东|南|西|北壁/.test(desc.replace(/日出|日落/g, "")), "提示里不直接写方位");
     assert.ok(lj.items.jz_wall_east && lj.items.jz_wall_north, "四面墙可点");
-    assert.strictEqual(lj.actions.jz_knock.call(lj, p, "jz_wall_" + wrong), false);
-    assert.ok(p.hp < p.max_hp, "叩错受剑气所伤");
+    lj.actions.jz_knock.call(lj, p, "jz_wall_" + wrong);
+    assert.ok(p.hp < p.max_hp && !Z.puzzle_solved(p, HS, 1), "叩错受剑气所伤");
     JSON.parse(lj.items.jz_lijian.query_desc(p));
-    assert.ok(lj.actions.jz_knock.call(lj, p, "jz_wall_" + p.temp.zy_pzs_jz_1));
+    lj.actions.jz_knock.call(lj, p, "jz_wall_" + p.temp.zy_pzs_jz_1);
     assert.ok(Z.puzzle_solved(p, HS, 1), "利剑阁解开");
     assert.ok(!lj.acts.jz_replay.visible(p), "没打过剑冢看不到剑冢重游");
     assert.ok(lj.acts.jz_replay.visible(huashan(5)), "打过剑冢能看到剑冢重游");
@@ -129,13 +129,15 @@ assert.strictEqual(Z.values_for(Z.DATA.WUDANG, Z.DATA.WUDANG.list[0], 10).damage
     const seq = q.temp.zy_pzs_jz_2.split(",").map(Number);
     assert.strictEqual(ph.split("\n").length >= 6, true, "点软剑看到五段幻影");
     assert.ok(!/总诀式|破.式/.test(ph), "幻影不直接点出式名");
-    assert.strictEqual(rj.actions.jz_step.call(rj, q, "jz_brick_" + [0,1,2,3,4,5,6,7,8].find(n => n !== seq[0])), false, "踏错重新出题");
+    rj.actions.jz_step.call(rj, q, "jz_brick_" + [0,1,2,3,4,5,6,7,8].find(n => n !== seq[0]));
+    assert.ok(q.temp.zy_pzs_jz_2 !== seq.join(",") || q.hp < q.max_hp, "踏错重新出题");
     JSON.parse(rj.items.jz_ruanjian.query_desc(q));
     q.temp.zy_pzs_jz_2.split(",").forEach(n => rj.actions.jz_step.call(rj, q, "jz_brick_" + n));
     assert.ok(Z.puzzle_solved(q, HS, 2), "软剑阁按序踏完解开");
 
     const zj = loadRoom("zhongjiandian.js"), r3 = huashan(3); delete r3.temp.zy_jz_3;
     assert.deepStrictEqual(Object.keys(zj.actions), ["jz_press"], "重剑殿只剩一个「以掌按印」");
+    assert.ok(!zj.acts.jz_press || !zj.acts.jz_press.name, "重剑殿不在动作栏放按钮，靠描述里的可点「掌印」");
     zj.actions.jz_press.call(zj, r3);
     assert.ok(Z.puzzle_solved(r3, HS, 3) && r3.hp === r3.max_hp * 0.7, "按血印耗三成气血开门");
 

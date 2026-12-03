@@ -19,6 +19,9 @@ this.set_item("jz_xueyin", "掌印", "石门上一个暗红色的掌印凹槽，
     ["jz_press", "以掌按印", press]
 ]);
 
+// 物件命令包一层：处理完返回 true（press 的提前返回是 undefined，引擎会再回一句「什么？」）；不设名字，不出现在动作栏
+this.add_action("jz_press", null, function (me) { press(me); return true; });
+
 this.on_leave = function (me, dir) {
     return WORLD.ZHENYI ? WORLD.ZHENYI.puzzle_gate(me, PZ_KEY, PZ_ID, dir) : true;
 };

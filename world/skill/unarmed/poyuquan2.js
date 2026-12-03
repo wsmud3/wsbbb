@@ -43,6 +43,12 @@ return {
 }
 };
 
+// 破玉的紫霞神功加成：学会就吃（不要求装备在内功上），一阶、进阶取较高等级 ×2；没学紫霞神功照样能放，只是没有加成
+function zixia_bonus(me) {
+	if (!me || !me.query_skill) return 0;
+	return Math.max(me.query_skill("zixiashengong", 0), me.query_skill("zixiashengong2", 0)) * 2;
+}
+
 this.pfm = {
 po:
 {
@@ -54,7 +60,7 @@ po:
 	use: function (me, target, lv) {
 			me.do_attack({
 			target: target,
-			gj: me.gj * 2,          // 进阶面板：200% 攻击力
+			gj: me.gj * 2 + zixia_bonus(me),   // 进阶面板：200% 攻击力 + 紫霞神功加成
 			mz: me.mz + lv,         // 等级越高命中越高
 			no_weapon: true,
 			attack_msg: "<HIY>$N大喝一声，握紧的拳头蒙上一层淡淡的紫色雾气，闪电般重重的击向$n</HIY>",
@@ -65,7 +71,8 @@ po:
 			me.end_attack(target);
 	},
 	query_desc: function (me, lv) {
-			return "凝聚真气奋力一击，造成200%攻击力的伤害，等级越高命中越高。";
+			var bonus = zixia_bonus(me);
+			return "凝聚真气奋力一击，造成200%攻击力" + (bonus > 0 ? "<mag>(+" + bonus + "，紫霞神功)</mag>" : "") + "的伤害，等级越高命中越高。";
 	}
 },
 pi: {

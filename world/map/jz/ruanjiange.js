@@ -53,9 +53,11 @@ sword.query_desc = function (player) {
 };
 
 // 九块砖：只有一个操作「踏上此砖」
+// 返回 true：命令已处理（返回 false 引擎会当成没处理，再回一句「什么？」）
 function step(me, itemId) {
     var n = parseInt(String(itemId || "").replace("jz_brick_", ""));
-    return this.zy_puzzle(me, n);
+    this.zy_puzzle(me, n);
+    return true;
 }
 for (var b = 0; b < BRICKS.length; b++) {
     this.set_item("jz_brick_" + b, BRICKS[b], "一块青石砖，上面以古篆刻着「" + BRICKS[b] + "」三字，笔意凌厉。", [

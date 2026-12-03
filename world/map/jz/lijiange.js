@@ -37,9 +37,11 @@ sword.query_desc = function (player) {
 };
 
 // 四面墙：同样的剑痕，只有一个操作「以剑意叩之」
+// 返回 true：命令已处理（返回 false 引擎会当成没处理，再回一句「什么？」）
 function knock(me, itemId) {
     var dir = String(itemId || "").replace("jz_wall_", "");
-    return this.zy_puzzle(me, dir);
+    this.zy_puzzle(me, dir);
+    return true;
 }
 for (var d in WALLS) {
     this.set_item("jz_wall_" + d, WALLS[d] + "壁", WALLS[d] + "壁上一道剑痕深入石骨，笔直如线，剑意未散，似在等人以剑意相合。", [

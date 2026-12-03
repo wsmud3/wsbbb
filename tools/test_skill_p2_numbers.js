@@ -81,7 +81,10 @@ async function main() {
         const [a, b] = pair({ [id]: "unarmed", zixiashengong: "force" }, 1000);
         let calls = stubAttack(a, [1]);
         SKILL.get(id).pfm.po.use(a, b, 1000);
-        assert.ok(calls[0].gj === a.gj * 2 && calls[0].mz === a.mz + 1000, "破玉 200% 攻击、命中 +lv");
+        assert.ok(calls[0].gj === a.gj * 2 + a.query_skill("zixiashengong", 0) * 2 && calls[0].mz === a.mz + 1000, "破玉 200% 攻击 + 紫霞神功等级×2、命中 +lv");
+        const [c, d] = pair({ [id]: "unarmed" }, 1000);   // 没学紫霞神功也能放，只是没有加成
+        calls = stubAttack(c, [1]); SKILL.get(id).pfm.po.use(c, d, 1000);
+        assert.strictEqual(calls[0].gj, c.gj * 2, "没学紫霞神功照常释放，无加成");
         calls = stubAttack(a, q => { q.is_dodge = false; q.is_parry = true; return 0; });
         SKILL.get(id).pfm.pi.use(a, b, 1000);
         assert.ok(!statusOf(b, "pishi"), "被招架不挂劈石");
