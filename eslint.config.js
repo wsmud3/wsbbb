@@ -102,4 +102,10 @@ module.exports = [
         },
         rules: BUG_RULES,
     },
+    {
+        // 浏览器用户脚本（油猴）：浏览器全局 + 油猴 API
+        files: ["tools/**/*.user.js"],
+        languageOptions: { sourceType: "script", globals: { ...globals.browser, ...globals.greasemonkey } },
+        rules: BUG_RULES,
+    },
 ];

@@ -91,6 +91,11 @@
 | `npm run probe -- …` | 技能试打（`probe_skill.js`）：在真实引擎里让施法者对目标放绝招、平 A 或对打一段时间，统计伤害与击杀。角色可以是按境界构造的玩家、真意试炼化身、任意 NPC；可改面板（`--target.set max_hp=750万`）、加属性（`--target.buff diff_sh_per2=99`）、目标不死只量伤害（`--target.nodie`）。`--patch 文件.js` 在试打前执行临时改动（改技能、关卡配置、公式），不必改仓库文件，示例见 `probes/example_patch.js`。完整参数见脚本开头 |
 | `npm run smoke` | 技能冒烟测试（`smoke_skills.js`，几秒，已接入 `npm test`）：每门技能装到所有可装部位、配上兵器，与武帝玩家对打 60 秒（虚拟时间），自动出招不放的绝招再手动放一次；检查异常、NaN/Infinity、战斗描写与技能说明里的 undefined/NaN、说明里写了公式。`--unused` 看哪些绝招靠手动才放出来，`--patch` 接口同试打，可先验证改动不会坏 |
 | `npm run coverage:skills` | 技能代码覆盖率（c8，约 1 分钟）：跑全部测试 + 冒烟测试，列出每个技能文件里一次都没执行过的函数——测试碰不到的代码。`--reuse` 用上次数据，`--html` 出逐行报告到 `coverage/` |
+| `npm run panel -- 技能id` | 技能面板导出（`skill_panel.js`）：部位属性、每个绝招的内力 / 出招 / 冷却 / 说明。`--lv 1,500,1000` 多个等级并排看成长；`--expect sword.gj=2010 --expect 破气诀.cd=20`（或一个 JSON 文件）和官方面板逐项对照；`--full` 打印玩家看到的整页。默认用无装备的白板角色，冷却不含装备减免 |
+| `npm run rank` | 技能强度排行（`rank_skills.js`，几秒）：每门技能与武帝玩家对打 120 秒，按部位排每秒伤害 / 承伤，标出同部位同品级里偏强、偏弱的。随机数固定，`--save 快照.json` 存下、改完 `--compare 快照.json` 看变化；`--patch` 先试改动再比 |
+| `npm run flow -- 流程.js` | 流程跑通器（`run_flow.js`）：在真实引擎里让玩家按流程文件走路、点可点文字、点按钮、解机关、开试炼、打化身，每步检查输出与所在房间，失败时打印现场。流程放在 `flows/`，`npm run flows` 全部跑（已接入 `npm test`）。写法见脚本开头，示例 `flows/huashan_jz.js` |
+| `npm run check:saves -- 数据库文件` | 存档兼容检查（`check_saves.js`）：用当前代码只读载入数据库里每个角色，列出载入失败、引用已删除的技能 / 物品 / 房间 / 门派 / 随从的角色。删改技能、物品、房间后，上线前对正式库副本跑一遍 |
+| `node tools/validate_room_links.js` | 房间可点文字检查（已接入 `npm test`）：每处可点文字点了都要有反应（`look` 的物件存在、命令存在），物件按钮都有处理函数 |
 | `npm run read:xlsx -- 文件.xlsx` | 读取 Excel / CSV 设计表（SheetJS），可输出 JSON；脚本里可 `require("./tools/read_xlsx.js").readTable(file)` |
 | `npm run extract:rar -- 文件.rar 目录` | 解压 RAR（如原版框架 `wsmud2.rar`）到仓库外的空目录，用于对照原版代码；压缩包内容按不可信数据处理，只读不运行 |
 

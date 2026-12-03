@@ -55,10 +55,21 @@ module.exports = function () {
         room.items = []; room.send_room = () => {}; room.no_fight = false;
         return room;
     }
+    // 固定随机种子（排行用）：每门技能从同一个种子开始，同样的代码结果相同
+    function seedRandom(seed) {
+        let a = seed >>> 0;
+        Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    }
+    const T0 = sim.T;
     const report = [];
-    for (const id of ids) {
+    // 进程里第一场对打会触发一些一次性的初始化，结果和之后的场次不同：排行时先空打一场华山剑法热身，不计入
+    const WARM = opts.rank ? ["\u0000warm"] : [];
+    for (const rawId of [...WARM, ...ids]) {
+        const warm = rawId === "\u0000warm", id = warm ? "huashanjianfa" : rawId;
         const sk = SKILL.get(id);
         sim.clearTimers();
+        // 每门从同一时刻开始，种子由技能 id 决定：结果与跑了哪些技能无关；不同技能的角色 id 也不会撞上（按 id 存的状态不会串）
+        if (opts.seed !== undefined) { let h = opts.seed >>> 0; for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; seedRandom(h); sim.setTime(T0); }
         const errors = {}, text = [], r = { id, name: sk.name, errors: [], numbers: [], text: [], desc: [], pfms: {}, unused: [] };
         sim.onTimerError = e => { const k = origin(e) + "  " + (e && e.message || e); errors[k] = (errors[k] || 0) + 1; };
         try {
@@ -107,6 +118,11 @@ module.exports = function () {
             const guard = fn => function () { try { return fn.apply(this, arguments); } catch (e) { sim.onTimerError(e); } };
             me.auto_attack = guard(me.auto_attack); foe.auto_attack = guard(foe.auto_attack);
 
+            // 强度统计：所有伤害最终都走 add_hp(负数)，数额不受剩余气血截断
+            let dealt = 0, taken = 0;
+            const ahF = foe.add_hp, ahM = me.add_hp;
+            foe.add_hp = function (v) { if (v < 0 && Number.isFinite(v)) dealt -= v; return ahF.apply(this, arguments); };
+            me.add_hp = function (v) { if (v < 0 && Number.isFinite(v)) taken -= v; return ahM.apply(this, arguments); };
             me.fight_type = foe.fight_type = 2;
             me.begin_attack(foe, 2); foe.begin_attack(me, 2);
             const end = sim.T + seconds * 1000;
@@ -118,6 +134,9 @@ module.exports = function () {
                 }
                 return sim.T >= end;
             }, seconds * 1000);
+            r.dps = Math.round(dealt / seconds); r.taken = Math.round(taken / seconds);   // 只算自动对打这段，不含后面的手动补放
+            r.grade = sk.grade; r.slot = sk.can_enables[0];
+            if (opts.rank) throw { skipFight: true };   // 排行只要数据，不必补放绝招
             // 自动出招没放的（只能手动放的 no_auto、指定部位的等）：像 perform 命令一样手动放一次，再打 10 秒让后续计时器跑完
             const keep = () => { for (const ch of [me, foe]) { if (ch.hp < ch.max_hp * 0.3) ch.hp = ch.max_hp; if (ch.mp < ch.max_mp * 0.3) ch.mp = ch.max_mp; } };
             r.why = {};
@@ -146,11 +165,12 @@ module.exports = function () {
         r.errors = Object.entries(errors).map(([k, n]) => k + (n > 1 ? "（" + n + " 次）" : ""));
         r.text = [...new Set(text.map(t => t.replace(/<[^>]+>/g, "")).filter(t => BAD_TEXT.test(t)))].slice(0, 5);
         r.unused = Object.keys(r.pfms).filter(k => !r.pfms[k]);
-        report.push(r);
+        if (!warm) report.push(r);
         if (opts.progress) process.stderr.write(".");
     }
     if (opts.progress) process.stderr.write("\n");
 
+    if (opts.rank) { require("./rank_report.js")(report.filter(r => r.dps !== undefined), opts, seconds); return; }
     // 同一个错误在多个技能里出现（多半出自底座的华山技能或引擎），归到一起
     const bad = report.filter(r => r.errors.length || r.numbers.length || r.text.length || r.desc.length);
     if (opts.json) {

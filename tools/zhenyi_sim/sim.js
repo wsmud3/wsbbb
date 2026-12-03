@@ -23,7 +23,7 @@
 //     门数上限 ADVSK（默认宗师 2~3、武圣 4、近武帝 6），攻击→命中→臂力→暴击，先进剩余次数多的。
 //     不必再给 PANEL：面板由技能、装备、先天、内力按真实公式算出，战斗中自身增益正常叠加。
 //     SHOWSKILLS=1 打印学到的技能与装备搭配  SHOWPANEL=1 打印面板
-// 华山禁地五项试炼的真实引擎模拟：玩家拥有全部 grade<6 技能、均为 LV 级，开自动出招。
+// 真意禁地试炼的真实引擎模拟（门派由 FAMILY 决定，须是 v2 关卡结构，目前只有华山）：玩家拥有全部 grade<6 技能、均为 LV 级，开自动出招。
 // 技能等级：REALM 模式下不给 LV 时按境界后期取默认值（境界条件等级 + 经验上限，半年多到武帝的节奏）
 const REALM_LV = [100, 300, 800, 1500, 2200, 2300, 3000];
 const LV = parseInt(process.env.LV || (process.env.REALM !== undefined && process.env.REALM !== "" ? REALM_LV[parseInt(process.env.REALM)] : 3000));
@@ -53,6 +53,14 @@ function runUntil(pred, maxMs) {
 
 const REALM = process.env.REALM !== undefined && process.env.REALM !== "" ? parseInt(process.env.REALM) : null;
 const FAMILY_ID = process.env.FAMILY || "HUASHAN";
+// 试炼所属门派：REALM 模式按 FAMILY，否则沿用华山。门派的真意须是 v2 结构（stages + trialRoom，见 world/zhenyi.js 华山）
+const TRIAL_FAMILY = REALM === null ? "HUASHAN" : FAMILY_ID;
+function trialData() {
+    const d = WORLD.ZHENYI && WORLD.ZHENYI.DATA && WORLD.ZHENYI.DATA[TRIAL_FAMILY];
+    if (!d) throw new Error("门派 " + TRIAL_FAMILY + " 没有真意数据");
+    if (!d.v2 || !d.stages || !d.trialRoom) throw new Error("门派 " + TRIAL_FAMILY + " 的真意还不是 v2 关卡结构（缺 stages / trialRoom），模拟器暂时跑不了它的试炼");
+    return d;
+}
 const PUBLIC_ENV = process.env.PUBLIC || "";
 // 玩家刷公共武学时优先刷的强力技能（按品级，[技能, 权重]）。PUBLIC 不指定时按境界上限从这里抽一门。
 // 4/5 品按用户说法（移花接木、明玉功；九阴神功为首）；3 品是我选的，用户未给
@@ -189,7 +197,7 @@ function applyAdvance(me, map, idx) {
 }
 function makePlayer(idx) {
     const me = new USER();
-    me.id = "sim" + idx + "_" + Math.random().toString(36).slice(2, 8); me.name = "模拟华山弟子"; me.userid = 1;
+    me.id = "sim" + idx + "_" + Math.random().toString(36).slice(2, 8); me.name = "模拟" + String((FAMILIES[TRIAL_FAMILY] && FAMILIES[TRIAL_FAMILY].name) || "华山").replace(/派$/, "") + "弟子"; me.userid = 1;
     me.gender = 1; me.level = 5; me.exp = 1e10; me.pot = 1e10;
     me.str = me.con = me.dex = me.int = 30; me.kar = 20; me.per = 20;
     if (process.env.REALM !== undefined && process.env.REALM !== "") { const a = parseInt(process.env.ATTR || 20); me.str = me.con = me.dex = me.int = a; }
@@ -248,7 +256,7 @@ function makePlayer(idx) {
         if (typeof sk.grade !== "number" || sk.grade >= 6) continue;
         if (sk.family && sk.family.id === "MONSTER") continue;
         // LEGAL=1：只学本门（华山）与无门派的公共武学，符合实际规则
-        if (process.env.LEGAL && sk.family && sk.family.id !== "HUASHAN") continue;
+        if (process.env.LEGAL && sk.family && sk.family.id !== TRIAL_FAMILY) continue;
         me.skills[id] = { level: LV, exp: 0 };
     }
     for (const b of bases) me.skills[b] = { level: LV, exp: 0 };
@@ -336,10 +344,11 @@ function stat(me) { return { hp: me.max_hp, mp: me.max_mp, gj: me.gj, fy: me.fy,
 function runTrial(id, idx) {
     const me = makePlayer(idx);
     // 剑冢五关须依次闯过：模拟第 id 关时视为前面各关已过。
-    for (let k = 1; k < id; k++) me.set_temp("zy_stage_jz_" + k, 1);
-    WORLD.ZHENYI.solve_puzzle(me, "jz", id);
-    const start = ROOM.Get("jz/wuyitai_trial");
-    const pub = start.query_copy("zhenyi_public:jz") || start.create_copy("zhenyi_public:jz");
+    const TD = trialData(), KEY = TD.key;
+    for (let k = 1; k < id; k++) me.set_temp("zy_stage_" + KEY + "_" + k, 1);
+    WORLD.ZHENYI.solve_puzzle(me, KEY, id);
+    const start = ROOM.Get(TD.trialRoom);
+    const pub = start.query_copy("zhenyi_public:" + KEY) || start.create_copy("zhenyi_public:" + KEY);
     me.moveto(pub); WORLD.USERS.push(me);
     const t0 = T; let minHp = me.hp;
     const ok = WORLD.ZHENYI.start_trial(me, id);
@@ -379,7 +388,7 @@ function runTrial(id, idx) {
     runUntil(() => { tick(); return doneAt || !me.query_temp("zy_trial_active", "") || me.hp <= 0; }, 200000);
     if (VERBOSE) console.log("Q", Q.length, "active", me.query_temp("zy_trial_active", ""), "hp", me.hp, "fight", me.fight_type, npc.fight_type, "env", me.environment === npc.environment);
     if (VERBOSE) console.log(me.log.map(l => l.replace(/<[^>]+>/g, "")).join("\n").slice(0, 3000));
-    const res = { id, win: !!me.query_temp("zy_trial_completed", "") || WORLD.ZHENYI.stage_cleared(me, "jz", id) || me.log.some(l => /试炼完成|领悟|熬过/.test(l)),
+    const res = { id, win: !!me.query_temp("zy_trial_completed", "") || WORLD.ZHENYI.stage_cleared(me, trialData().key, id) || me.log.some(l => /试炼完成|领悟|熬过/.test(l)),
         secs: Math.round(((doneAt || T) - t0) / 1000), takenPct: Math.round(100 * taken / me.max_hp),
         npcBusy: Math.round(100 * busyMs / Math.max(1, T - t0)), meBusy: Math.round(100 * meBusyMs / Math.max(1, T - t0)), npcLeft: Math.round(100 * Math.max(0, npc.hp) / npc.max_hp), minHp: Math.round(100 * Math.max(0, minHp) / me.max_hp),
         fail: (me.log.find(l => /试炼失败/.test(l)) || "").replace(/<[^>]+>/g, ""),
@@ -398,7 +407,7 @@ function main() {
     installClock();
     const p = makePlayer(0);
     console.log("玩家", SET, "LV" + LV, JSON.stringify(stat(p)), "attack_skill=" + (p.attack_skill && p.attack_skill.id), "force=" + (p.force_skill && p.force_skill.id));
-    const only = process.env.ONLY ? process.env.ONLY.split(",").map(Number) : [1, 2, 3, 4, 5];
+    const only = process.env.ONLY ? process.env.ONLY.split(",").map(Number) : trialData().stages.map(st => st.id);
     for (const id of only) {
         const rs = []; for (let r = 0; r < RUNS; r++) rs.push(runTrial(id, r));
         if (rs[0].err) { console.log(id, "ERR", rs[0].err); continue; }
@@ -426,4 +435,4 @@ global.__fightBoss = function (me, path, init, maxMs) {
     runUntil(() => false, 15000);
     return r;
 };
-global.__sim = { makePlayer, runTrial, stat, runUntil, installClock, clearTimers() { Q.length = 0; }, onTimerError: null, get T() { return T; } };
+global.__sim = { makePlayer, runTrial, stat, runUntil, installClock, clearTimers() { Q.length = 0; }, setTime(t) { T = t; }, onTimerError: null, get T() { return T; } };

@@ -7,3 +7,4 @@ this.exits = {
     "north": "th/woshi",
 };
 this.set_npc([]);
+this.set_item("duilian", "对联", "一副以碧玉镶嵌的对联，字迹飘逸洒脱，笔势中隐含剑意：「桃花影落飞神剑，碧海潮生按玉箫。」");

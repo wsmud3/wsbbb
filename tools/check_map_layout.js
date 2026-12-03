@@ -164,7 +164,7 @@ function loadArea(file) {
     return area;
   }
   if (!area.prefix) {
-    const f0 = arr.find((x) => x && typeof x.id === 'string' && x.id.includes('/'));
+    const f0 = area.entries.find((x) => x && typeof x.id === 'string' && x.id.includes('/'));
     if (f0) area.prefix = f0.id.slice(0, f0.id.lastIndexOf('/'));
   }
   return area;
