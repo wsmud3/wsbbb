@@ -39,6 +39,9 @@
                 // 第五关的化身就是剑魔本人，使独孤剑诀
                 // 最终 boss 特殊处理：不套攻击 / 气血系数，面板直接给定；机制见 zhenyi_trial.js 的 jianmo 模式
                 stage(5, "无剑胜有", "jianmo", "无剑", { avatar_name: "独孤求败", avatar_title: "<hir>剑魔</hir>", avatar_sword: "dugujianjue",
+                    // 剑魔专用技能（world/skill/monster/jm_*）：招架剑魔版独孤九剑（必中破气）、内功剑魔版紫霞神功（无剑）、
+                    // 拳脚剑魔版劈石破玉拳、轻功孤峰绝影；剑法仍是独孤剑诀（avatar_sword）
+                    avatar_skills: [["jm_dugujiujian", "parry"], ["jm_zixiashengong", "force"], ["jm_poyuquan", "unarmed"], ["jm_gufengjueying", "dodge"]],
                     // 不设时限、被击倒不出场（原地站起再战），只能打过或在动作栏「完成副本」放弃（算失败，送到云湺山剑庐）
                     timeout: 0, no_death: true, quit_to: "jindi/huashan",
                     avatar_stats: { max_hp: 40000000, max_mp: 500000000, gj: 300000, bj: 70, add_sh_per: 80, diff_downside_per: 80 } })

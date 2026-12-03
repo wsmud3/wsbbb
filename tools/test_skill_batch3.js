@@ -581,7 +581,7 @@ async function main() {
         assert.ok(st && st.prop.ds_per === -30 && st.duration === 10000);
     });
     await check("破玉拳·劈石：招架降低与防御降低数值相同", () => {
-        for (const id of ["poyuquan", "poyuquan2"]) {
+        for (const id of ["poyuquan"]) {   // 一阶；进阶改为防御、命中各 -15%（见 test_skill_p2_numbers）
             const sk = SKILL.get(id); const p = Object.values(sk.pfm).find(x => x.name === "劈石");
             const a = mkUser(), b = mkUser(); learn(a, {}, 100); learn(b, {}, 100); fight(a, b);
             a.do_attack = par => { par.is_dodge = false; par.is_parry = false; return 1; }; a.end_attack = () => {};

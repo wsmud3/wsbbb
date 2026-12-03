@@ -73,8 +73,25 @@ async function main() {
             assert.ok(/10秒后爆发/.test(SKILL.get(id).pfm.zhong.query_desc(a, 3000)) && /当前气血20%/.test(SKILL.get(id).pfm.zhong.query_desc(a, 3000)), id);
         }
     });
-    check("破玉拳：破玉 +lv+紫霞×2；劈石 lv+600、5+lv/500 秒，被招架不挂", () => {
-        for (const id of ["poyuquan", "poyuquan2"]) {
+    check("进阶破玉拳（1000 级面板）：破玉 200% 攻击、命中 +lv；劈石防御命中 -15%、7 秒，被招架不挂", () => {
+        const id = "poyuquan2";
+        const p = SKILL.get(id).query_enable_prop(1000);
+        assert.ok(p.unarmed.gj === 1520 && p.unarmed.mz === 1510 && p.unarmed.str === 250 && p.unarmed.dex === 250, "拳脚面板");
+        assert.ok(p.parry.zj === 1520 && p.parry.fy === 1510 && p.parry.con === 250, "招架面板");
+        const [a, b] = pair({ [id]: "unarmed", zixiashengong: "force" }, 1000);
+        let calls = stubAttack(a, [1]);
+        SKILL.get(id).pfm.po.use(a, b, 1000);
+        assert.ok(calls[0].gj === a.gj * 2 && calls[0].mz === a.mz + 1000, "破玉 200% 攻击、命中 +lv");
+        calls = stubAttack(a, q => { q.is_dodge = false; q.is_parry = true; return 0; });
+        SKILL.get(id).pfm.pi.use(a, b, 1000);
+        assert.ok(!statusOf(b, "pishi"), "被招架不挂劈石");
+        stubAttack(a, q => { q.is_dodge = false; q.is_parry = false; return 1; });
+        SKILL.get(id).pfm.pi.use(a, b, 1000);
+        const st = statusOf(b, "pishi");
+        assert.ok(st.prop.fy_per === -15 && st.prop.mz_per === -15 && st.duration === 7000, "劈石防御命中 -15%、7 秒");
+    });
+    check("一阶破玉拳：破玉 +lv+紫霞×2；劈石 lv+600、5+lv/500 秒，被招架不挂", () => {
+        for (const id of ["poyuquan"]) {
             const [a, b] = pair({ [id]: "unarmed", zixiashengong: "force" }, 1000);
             let calls = stubAttack(a, [1]);
             SKILL.get(id).pfm.po.use(a, b, 1000);

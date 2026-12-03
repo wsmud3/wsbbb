@@ -237,6 +237,51 @@ async function main() {
         assert.ok(st && st.duration === 7500, "神龙剑 1000 级忙乱 5 秒，施法者 +50% 为 7.5 秒：" + (st && st.duration));
     });
 
+    await check("独孤九剑：一阶破字诀卸兵刃、破气诀扣内力忙乱；进阶破字诀招架翻倍强力反击、破气诀扣内力并忙乱", () => {
+        const one = SKILL.get("dugujiujian"), two = SKILL.get("dugujiujian2");
+        // 一阶：保持原样
+        assert.ok(one.pfm.pojian.enable_skill === "parry" && /卸下对方兵刃/.test(one.pfm.pojian.query_desc({}, 1000)), "一阶破字诀卸兵刃");
+        assert.ok(one.pfm.poqi.enable_skill === "sword" && /内力/.test(one.pfm.poqi.query_desc({}, 1000)), "一阶破气诀扣内力");
+        // 进阶：面板
+        const p = two.query_enable_prop(1000);
+        assert.ok(p.sword.gj === 2010 && p.sword.mz === 2010 && p.sword.mz_per === 8 && p.sword.bj_per === 4 && !p.sword.gjsd, "进阶剑法面板");
+        assert.ok(p.parry.zj === 2010 && p.parry.str === 334 && p.parry.dex === 334 && /反击/.test(p.parry.desc), "进阶招架面板");
+        assert.strictEqual(typeof two.on_parry_over, "function", "进阶招架后立刻反击");
+        assert.ok(two.pfm.wu.distime === 30000 && two.pfm.pojian.distime === 30000 && two.pfm.poqi.distime === 20000, "进阶冷却 30/30/20");
+        const a = mkUser(), b = mkUser(); learn(a, {}, 1000); learn(b, {}, 100); fight(a, b);
+        two.pfm.wu.use(a, b, 1000); a.reauto_attack && 0;
+        const wu = statusOf(a, "weapon"); assert.ok(wu.prop.gj_per === 40 && wu.prop.mz_per === 20 && wu.duration === 15000, "进阶无招 40%/20%/15秒");
+        two.pfm.pojian.use(a, b, 1000);
+        const pz = statusOf(a, "dugu_pozi"); assert.ok(pz.prop.zj_per === 100 && pz.duration === 8000, "进阶破字诀 8 秒招架翻倍");
+        let seen; a.do_attack = q => { seen = q; return 1; }; a.end_attack = () => true;
+        CHARACTER.fire_status_hook(a, "on_parry_success", b, {});
+        assert.strictEqual(seen.gj, Math.floor(a.gj * 1.5), "招架成功强力反击");
+        b.max_mp = b.mp = 1000000; const mp0 = b.mp; a.do_attack = () => 100; two.pfm.poqi.use(a, b, 1000);
+        assert.ok(mp0 - b.mp === 19747 && b.is_busy > 0, "进阶破气诀 1000 级扣 19747 内力、忙乱");
+        const c = mkUser(), d = mkUser(); learn(c, {}, 1000); learn(d, {}, 100); fight(c, d); d.max_mp = d.mp = 1000000;
+        d.query_weapon = () => null; SKILL.get("jm_dugujiujian").pfm.poqi.use(c, d, 3000);
+        assert.strictEqual(d.mp, 1000000, "剑魔特供破气不扣内力");
+    });
+    await check("剑魔专用技能：必中破气打落兵刃并忙乱、破字诀、无剑、劈石、破玉、绝影（无反击）；怪物门派不外流", () => {
+        for (const id of ["jm_dugujiujian", "jm_zixiashengong", "jm_poyuquan", "jm_gufengjueying"]) assert.strictEqual(SKILL.get(id).family, FAMILIES.MONSTER, id);
+        const a = mkUser(), b = mkUser(); learn(a, {}, 1000); learn(b, {}, 100); fight(a, b);
+        let dropped = 0; b.query_weapon = () => ({ weapon_type: "sword" }); b.weapon_locked = () => false; b.unequip = () => { dropped++; };
+        b.ds = 1e12; SKILL.get("jm_dugujiujian").pfm.poqi.use(a, b, 3000);
+        assert.ok(dropped === 1 && b.is_busy > 0, "破气必中：对方躲闪再高也打落兵刃并忙乱");
+        assert.ok(SKILL.get("jm_dugujiujian").pfm.pojian, "剑魔也有进阶破字诀");
+        SKILL.get("jm_zixiashengong").pfm.wujian.use(a, b, 3000);
+        const wj = statusOf(a, "jm_wujian");
+        assert.ok(wj.prop.add_sh_per === 70 && wj.prop.gj_per === 50 && wj.prop.ig_control, "无剑：终伤 +70%、攻击 +50%、免控");
+        let seen; a.do_attack = p => { seen = p; return 1; }; a.end_attack = () => true;
+        SKILL.get("jm_poyuquan").pfm.pishi.use(a, b, 3000);
+        assert.strictEqual(statusOf(b, "jm_pishi").prop.fy_per, -50, "劈石：防御 -50%");
+        SKILL.get("jm_poyuquan").pfm.poyu.use(a, b, 3000);
+        assert.strictEqual(seen.gj, Math.floor(a.gj * 1.5), "破玉：150% 伤害");
+        SKILL.get("jm_gufengjueying").pfm.jueying.use(a, b, 3000);
+        const jy = statusOf(a, "jm_jueying");
+        assert.ok(jy.prop.ds_per === 100 && !jy.on_dodge_success, "绝影：躲闪翻倍，不带反击");
+    });
+
     console.log((failed ? "P2 杂项测试失败 " : "P2 杂项测试通过 ") + passed + "/" + (passed + failed));
     process.exit(failed ? 1 : 0);
 }

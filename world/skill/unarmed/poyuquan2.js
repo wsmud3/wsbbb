@@ -54,7 +54,8 @@ po:
 	use: function (me, target, lv) {
 			me.do_attack({
 			target: target,
-			gj: me.gj + lv + me.query_skill("zixiashengong", 0) * 2, // 按说明：攻击 + 破玉拳等级 + 紫霞神功×2
+			gj: me.gj * 2,          // 进阶面板：200% 攻击力
+			mz: me.mz + lv,         // 等级越高命中越高
 			no_weapon: true,
 			attack_msg: "<HIY>$N大喝一声，握紧的拳头蒙上一层淡淡的紫色雾气，闪电般重重的击向$n</HIY>",
 			damage_msg: "<hir>只见$P的紫拳如同硬玉般砸得$p飞了出去，重重的摔在地上，吐血不止！</hir>",
@@ -64,7 +65,7 @@ po:
 			me.end_attack(target);
 	},
 	query_desc: function (me, lv) {
-			return"凝聚真气奋力一击，造成" + me.gj +"<hir>(+" + lv +")</hir><mag>(+" + (me.query_skill("zixiashengong", 0) * 2) +")</mag>点伤害。";
+			return "凝聚真气奋力一击，造成200%攻击力的伤害，等级越高命中越高。";
 	}
 },
 pi: {
@@ -85,30 +86,25 @@ pi: {
 		};
 			me.do_attack(par);
 			if (!par.is_dodge && !par.is_parry) { // 命中（未被闪避/招架）才挂劈石
-			let time = 5000 + lv * 2; // 按说明 5+lv/500 秒
+			let time = 5000 + lv * 2; // 5 秒 + 等级/500 秒（1000 级 7 秒），最多 15 秒
 			if (time > 15000) time = 15000;
-			let fy = lv + 600; // 按说明 lv+600
+			// 进阶面板：降低目标 15% 防御和命中
 			target.add_status({
 				id: "pishi",
 				name: "劈石",
-				desc: "防御、招架各降低" + fy + "点",
+				desc: "防御、命中各降低15%",
 				downside: true,
-				prop: {
-					fy: -fy,
-					zj: -fy   // 降低招架与降低防御数值相同
-				},
+				prop: { fy_per: -15, mz_per: -15 },
 				duration: time
-			});
+			}, me);
 
 		}
 			me.end_attack(target);
 
 	},
 	query_desc: function (me, lv) {
-			let time = Math.floor(5 + lv / 500);
-			if (time > 15) time = 15;
-			let fy = lv + 600;
-			return `劈石一击，命中后可降低目标${fy}点防御和${fy}点招架，持续${time}秒。`;
+			let time = Math.min(15000, 5000 + lv * 2) / 1000;
+			return `劈石一击，命中后可降低目标15%防御和命中，持续${time}秒。`;
 	}
 }
 }

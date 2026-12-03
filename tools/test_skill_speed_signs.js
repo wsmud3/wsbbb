@@ -29,7 +29,7 @@ function gjsdWith(sk, base, lv) {
 async function main() {
     const cases = [
         ["kuangfengkuaijian2", "sword", 250], ["kuangfengkuaijian2", "dodge", 250],
-        ["dugujiujian2", "sword", 400], ["liuyunzhang", "unarmed", 200],
+        ["liuyunzhang", "unarmed", 200],
         ["kuangfengkuaijian", "sword", 250],   // 一阶对照
     ];
     let n = 0;

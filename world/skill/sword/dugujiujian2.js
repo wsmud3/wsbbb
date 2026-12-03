@@ -46,20 +46,41 @@
 	max_mp: 5000,
 	skill: { sword: 500 }
 };
+	// 面板与绝招按进阶版独孤九剑：剑法 攻击/命中 +2lv、命中 +8%、暴击 +4%；招架 招架 +2lv、臂力/身法 +0.334lv；
+	// 被动：招架敌人招式后立刻反击（与一阶相同）
 	this.query_enable_prop = function (lv) {
 	return {
 		sword: {
 			add_sh_per: 8,
 			gj: lv * 2 + 10,
-			gjsd: 400,   // 攻击间隔缩短 400 毫秒（一阶为 +200；原 -400 写反成变慢）
 			bj_per: 4,
 			mz: lv * 2 + 10,
+			mz_per: 8,
 		},
 		parry: {
 			add_sh_per: 8,
 			zj: lv * 2 + 10,
-			str: parseInt(lv * 201.0 / 1000),
+			str: parseInt(lv * 334 / 1000),
+			dex: parseInt(lv * 334 / 1000),
+			desc: "招架敌人招式后立刻反击敌人",
 		},
+	}
+};
+	this.parry_msg2 = [
+	"<hir>$N趁机向前一剑刺向$n的$l，端的是神妙无伦，不可思议</hir>",
+	"<hir>$n见招式被破，一时慌乱被$N趁虚欺上随手一剑刺向$p</hir>",
+	"<hir>$N以攻为守，以进为退，挺剑一招象是「白云出岫」回刺$p的$l</hir>"
+];
+	this.on_parry_over = function (me, target, par) {
+	if (par.is_parry && !me.query_temp("sk_dugu2_parry")) {
+		me.do_attack({
+			target: target,
+			attack_msg: this.parry_msg2.random(),
+			gj: me.gj / 3 + me.random(me.gj / 3),
+			mz: me.mz
+		});
+		me.end_attack(target);
+		me.set_temp("sk_dugu2_parry", 1, 7000);
 	}
 };
 
@@ -67,60 +88,56 @@
 	wu:
 	{
 		name: "无招",
-		distime: 20000,
+		distime: 30000,
 		enable_skill: "sword",
 		mp: 20,
 		release_time: 0,
 		use: function (me, target, lv) {
-			var time = lv * 10 + 5000;
-			if (time > 15000) time = 15000;
+			var time = Math.min(15000, lv * 10 + 5000);
 			me.send_room("<him>$N凝神聚气，挥洒手中兵器，进入无招无我，剑心通明境界！\n</him>", target);
 			me.add_status({
 				id: "weapon",
 				name: "无招",
 				duration: time,
-				prop: {
-					gjsd_per: 100,
-					gj: lv,
-					mz: lv
-				}
+				prop: { gjsd_per: 100, gj_per: 40, mz_per: 20 }
 			});
 			me.set_temp("weapon", 1, time);
 			me.reauto_attack();
-
 		},
 		query_desc: function (me, lv) {
-
-			var time = lv * 10 + 5000;
-			if (time > 15000) time = 15000;
-			return"独孤九剑之无招胜有招，" + (time / 1000) +"秒内你的招式无迹可寻使敌人难以破解，出招速度加快到极限，增加" + lv +"攻击，" + lv +"命中。";
+			return "独孤九剑之无招胜有招，" + (Math.min(15000, lv * 10 + 5000) / 1000) + "秒内你的招式无迹可寻使敌人难以破解，出招速度加快到极限，增加40%攻击，20%命中。";
 		}
 	}, pojian:
 	{
+		// 破字诀：8 秒内招架大幅提高（翻倍），招架成功后立即强力反击（1.5 倍攻击；反击由状态回调发起，引擎保证不会连锁）
 		name: "破字诀",
-		distime: 10000,
+		distime: 30000,
 		enable_skill: "parry",
 		mp: 20,
+		release_time: 0,
 		use: function (me, target, lv) {
-			var weap = target.query_weapon();
-			if (!weap || weap.weapon_type === WEAPON_TYPE.NONE) return me.notify("对方没有兵刃，你不用担心。");
-			me.send_room("<HIC>$N举剑画弧，默潜独孤九剑之「破字诀」, 绵绵剑意，漫天铺地袭向$n</HIC>", target);
-
-			if (lv * 2 + me.random(me.mz) > target.ds && !target.weapon_locked()) {
-				me.send_room("<hir>$n顿时觉得眼前一花，手腕一麻，手中$i脱手而出！\n</hir>", target);
-				target.unequip(weap, true, 12000);
-			} else {
-				me.send_room("<cyn>可是$n看破了$N的剑路，抽身后退，使$N的「破字诀」没有起到作用。\n</cyn>", target);
-			}
+			me.send_room("<HIC>$N剑尖斜指，默运独孤九剑之「破字诀」——天下武功，无招不破！周身剑意绵密如网，静待对方出手。</HIC>", target);
+			me.add_status({
+				id: "dugu_pozi",
+				name: "破字诀",
+				desc: "招架大幅提高，招架成功后立即强力反击",
+				duration: 8000,
+				override: 2,
+				prop: { zj_per: 100 },
+				on_parry_success: function (owner, attacker) {
+					if (!attacker || attacker.hp <= 0 || owner.hp <= 0) return;
+					owner.do_attack({ target: attacker, gj: Math.floor(owner.gj * 1.5), attack_msg: "<HIC>$N看破来招，剑随意转，一剑直刺$n招式的破绽所在！</HIC>" });
+					owner.end_attack(attacker);
+				}
+			});
 		},
 		query_desc: function (me, lv) {
-
-			return"独孤九剑之破字诀，卸下对方兵刃。";
+			return "天下武功，无招不破，使用后你在8秒内大幅增加你的招架几率，招架成功后立即强力反击。";
 		}
 	}, poqi:
 	{
 		name: "破气诀",
-		distime: 30000,
+		distime: 20000,
 		enable_skill: "sword",
 		mp: 20,
 		use: function (me, target, lv) {
@@ -132,24 +149,20 @@
 				damage_msg: "<hir>$n被$N一剑划过气门，登感一阵锥心的刺痛，全身真气源源而泻！</hir>"
 			});
 			if (sh) {
-				target.add_mp(-lv * 10);
-				var time = 3000 + lv * 5;
-				if (time > 10000) time = 10000;
+				target.add_mp(-Math.floor(lv * 19.747));   // 进阶面板：1000 级扣 19747 内力
 				target.add_status({
 					id: "busy",
 					is_busy: true,
 					name: "忙乱",
 					downside: true,
 					desc: "你处于忙乱状态，无法攻击，招架",
-					duration: time
+					duration: Math.min(10000, 5000 + lv * 5)
 				}, me);
 			}
 			me.end_attack(target);
 		},
 		query_desc: function (me, lv) {
-			var time = 3000 + lv * 5;
-			if (time > 10000) time = 10000;
-			return"独孤九剑之破气式，精准攻击敌方气海要穴，无法招架，命中后减少敌人" + (lv * 10) +"的内力，并使敌人忙乱" + (time / 1000) +"秒。";
+			return "独孤九剑之破气式，精准攻击敌方气海要穴，无法招架，命中后减少敌人" + Math.floor(lv * 19.747) + "内力，并使敌人忙乱" + (Math.min(10000, 5000 + lv * 5) / 1000) + "秒。";
 		}
 	}
 }

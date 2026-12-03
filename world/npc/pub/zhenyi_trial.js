@@ -79,6 +79,11 @@ this.init_trial = function (player, data, intent) {
             row[1] = skillLv;
             map.push(row);
         }
+        // 关卡可指定化身的整套技能（如剑魔独孤求败的专用技能），此时不再取门派首领技能表
+        if (intent.avatar_skills && typeof SKILL !== "undefined") {
+            map = [["force", skillLv], ["unarmed", skillLv], ["sword", skillLv], ["parry", skillLv], ["dodge", skillLv]];
+            intent.avatar_skills.forEach(function (r) { if (SKILL.get(r[0])) map.push([r[0], skillLv, r[1]]); });
+        }
         // 关卡可指定化身使用的剑法（如剑魔独孤求败的独孤剑诀），装备为剑法位，招架仍用本门剑法
         if (intent.avatar_sword && typeof SKILL !== "undefined" && SKILL.get(intent.avatar_sword)) {
             for (var mi = 0; mi < map.length; mi++) {
@@ -320,7 +325,7 @@ this.jianmo_start = function () {
     var now = Date.now();
     this.jm = { guard: false, guardEnd: 0, nextGuard: now + JIANMO.GUARD_EVERY, cdUntil: 0, hits: 0, finalAt: 1 - JIANMO.FINAL_STEP };
     this.jm_handler = this.call_out(this.jianmo_tick, 500);
-    // 开战描写：剑魔第一次与挑战者交手时吟出独孤九剑总诀（随后招架中的「破字诀」会打落对方兵刃）
+    // 开战描写：剑魔第一次与挑战者交手时吟出独孤九剑总诀（随后招架位剑魔版独孤九剑的必中「破气」会打落对方兵刃）
     var self = this, begin = this.begin_attack;
     this.begin_attack = function (target, type) {
         var first = !self.jm_intro && target && target.is_player;
