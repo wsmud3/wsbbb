@@ -89,6 +89,8 @@
 | `npm run lint` | ESLint，只开能直接抓 bug 的规则（未定义变量、重复键、自赋值、不可达代码等）。引擎全局自动从 `os/`、`world/extends/` 扫描；源码需要引擎清洗才能运行的老文件，会先按引擎的 `sanitizeScript` 清洗再检查。配置见根目录 `eslint.config.js` |
 | `npm run audit:skills` | 技能与装备写法审计：`audit/audit_constants.js` 引用了不存在的常量（如 `WEAPON_TYPE.UNARMED`）；`audit/audit_busy.js` 忙乱写法（手写标记、漏 `is_busy`、没传施法者）；`audit/audit_combat_text.js` 战斗描写里写了数值。各脚本加 `--strict` 时有发现即失败 |
 | `npm run probe -- …` | 技能试打（`probe_skill.js`）：在真实引擎里让施法者对目标放绝招、平 A 或对打一段时间，统计伤害与击杀。角色可以是按境界构造的玩家、真意试炼化身、任意 NPC；可改面板（`--target.set max_hp=750万`）、加属性（`--target.buff diff_sh_per2=99`）、目标不死只量伤害（`--target.nodie`）。`--patch 文件.js` 在试打前执行临时改动（改技能、关卡配置、公式），不必改仓库文件，示例见 `probes/example_patch.js`。完整参数见脚本开头 |
+| `npm run smoke` | 技能冒烟测试（`smoke_skills.js`，几秒，已接入 `npm test`）：每门技能装到所有可装部位、配上兵器，与武帝玩家对打 60 秒（虚拟时间），自动出招不放的绝招再手动放一次；检查异常、NaN/Infinity、战斗描写与技能说明里的 undefined/NaN、说明里写了公式。`--unused` 看哪些绝招靠手动才放出来，`--patch` 接口同试打，可先验证改动不会坏 |
+| `npm run coverage:skills` | 技能代码覆盖率（c8，约 1 分钟）：跑全部测试 + 冒烟测试，列出每个技能文件里一次都没执行过的函数——测试碰不到的代码。`--reuse` 用上次数据，`--html` 出逐行报告到 `coverage/` |
 | `npm run read:xlsx -- 文件.xlsx` | 读取 Excel / CSV 设计表（SheetJS），可输出 JSON；脚本里可 `require("./tools/read_xlsx.js").readTable(file)` |
 | `npm run extract:rar -- 文件.rar 目录` | 解压 RAR（如原版框架 `wsmud2.rar`）到仓库外的空目录，用于对照原版代码；压缩包内容按不可信数据处理，只读不运行 |
 

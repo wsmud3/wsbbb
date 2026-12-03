@@ -17,7 +17,7 @@ const SKIP = {
     "test_sws_e2e.js": "需要本地起服务和隔离数据库（WS_E2E_ALLOW=1）",
     "test_chat_text.html": "页面，不是脚本",
 };
-const PATTERN = /^(test_.*\.(c?js)|validate_.*\.js|check_source_encoding\.js|sim_sws_store\.js)$/;
+const PATTERN = /^(test_.*\.(c?js)|validate_.*\.js|check_source_encoding\.js|sim_sws_store\.js|smoke_skills\.js)$/;
 // 需要带参数跑的脚本（与 npm test 一致）
 const ARGS = { "test_acceptance.cjs": ["--strict"] };
 

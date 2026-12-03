@@ -24,7 +24,20 @@ function applyPanel(ch, side) {
     const setProp = {}, buffProp = {};
     for (const [k, v] of pairs(side.set)) setProp[k] = v - current(ch, k);
     for (const [k, v] of pairs(side.buff)) buffProp[k] = (buffProp[k] || 0) + v;
-    if (Object.keys(setProp).length) ch.add_status({ id: "probe_set", name: "", duration: 0, no_clear: true, prop: setProp });
+    if (Object.keys(setProp).length) {
+        // 百分比加成（hp_per、fy_per……）会把增量放大：先按差值挂一次，量出实际放大倍数，再按倍数重挂（属性对增量是线性的，一次就准）
+        const base = {}; for (const k in setProp) base[k] = current(ch, k);
+        ch.add_status({ id: "probe_set", name: "", duration: 0, no_clear: true, prop: setProp });
+        if (ch.recount) ch.recount();
+        const fixed = {};
+        for (const [k, v] of pairs(side.set)) {
+            const moved = current(ch, k) - base[k];
+            fixed[k] = setProp[k] && moved ? Math.round((v - base[k]) * setProp[k] / moved) : setProp[k];
+        }
+        ch.remove_status("probe_set");
+        ch.add_status({ id: "probe_set", name: "", duration: 0, no_clear: true, prop: fixed });
+        if (ch.recount) ch.recount();
+    }
     if (Object.keys(buffProp).length) ch.add_status({ id: "probe_buff", name: "", duration: 0, no_clear: true, prop: buffProp });
     if (!ch.is_player) {   // NPC 面板不一定随状态重算，直接写回
         for (const [k, v] of pairs(side.set)) if (STAT_FIELDS[k]) ch[k] = v;
@@ -70,7 +83,9 @@ module.exports = function () {
         return n;
     }
     function build(log) {
-        const room = { items: [], is_fb: () => false, item_changed() {}, send_room() {}, path: "probe/room", parent: { not_fb: true } };
+        // 真实房间实例（全场技能要用 query_all_enemy 等房间方法）
+        const room = BASE.CREATE(__PATH.MAP, "yz/beimen");
+        room.items = []; room.send_room = () => {}; room.no_fight = false;
         const specs = { caster: opts.caster.spec, target: opts.target.spec }, made = {};
         // 先造玩家，试炼化身要以对面的玩家为挑战者
         for (const side of ["caster", "target"]) if (specs[side] === "player") {

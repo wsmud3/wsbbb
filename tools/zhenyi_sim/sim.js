@@ -47,7 +47,7 @@ function runUntil(pred, maxMs) {
     while (Q.length && !pred()) {
         Q.sort((a, b) => a.at - b.at || a.id - b.id);
         const t = Q.shift(); if (t.at > end) { Q.unshift(t); break; }
-        T = t.at; try { t.fn(...t.a); } catch (e) { if (VERBOSE || process.env.ERRS) console.error("timer err", e && e.stack && e.stack.split("\n").slice(0, 6).join(" | ")); }
+        T = t.at; try { t.fn(...t.a); } catch (e) { if (global.__sim && global.__sim.onTimerError) global.__sim.onTimerError(e); if (VERBOSE || process.env.ERRS) console.error("timer err", e && e.stack && e.stack.split("\n").slice(0, 6).join(" | ")); }
     }
 }
 
@@ -426,4 +426,4 @@ global.__fightBoss = function (me, path, init, maxMs) {
     runUntil(() => false, 15000);
     return r;
 };
-global.__sim = { makePlayer, runTrial, stat, runUntil, installClock, get T() { return T; } };
+global.__sim = { makePlayer, runTrial, stat, runUntil, installClock, clearTimers() { Q.length = 0; }, onTimerError: null, get T() { return T; } };

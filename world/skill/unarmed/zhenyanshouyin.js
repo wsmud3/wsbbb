@@ -51,7 +51,7 @@ this.pfm = {
 			me.end_attack(target);
 		},
 		query_desc: function (me, lv) {
-			return "真言伤人，造成（臂力×技能等级/100）的固定伤害。九字真言，言出法随。";
+			return "真言伤人，造成" + Math.floor((me ? me.str : 0) * lv / 100) + "点固定伤害。九字真言，言出法随。";
 		}
 	},
 	pfm2: {
