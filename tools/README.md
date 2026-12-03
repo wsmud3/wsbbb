@@ -96,6 +96,7 @@
 | `npm run flow -- 流程.js` | 流程跑通器（`run_flow.js`）：在真实引擎里让玩家按流程文件走路、点可点文字、点按钮、解机关、开试炼、打化身，每步检查输出与所在房间，失败时打印现场。流程放在 `flows/`，`npm run flows` 全部跑（已接入 `npm test`）。写法见脚本开头，示例 `flows/huashan_jz.js` |
 | `npm run check:saves -- 数据库文件` | 存档兼容检查（`check_saves.js`）：用当前代码只读载入数据库里每个角色，列出载入失败、引用已删除的技能 / 物品 / 房间 / 门派 / 随从的角色。删改技能、物品、房间后，上线前对正式库副本跑一遍 |
 | `node tools/validate_room_links.js` | 房间可点文字检查（已接入 `npm test`）：每处可点文字点了都要有反应（`look` 的物件存在、命令存在），物件按钮都有处理函数 |
+| `npm run play -- "命令" …` | 远程试玩（`remote_play.js`）：用测试账号登录运行中的服务器（和网页客户端同一套 WebSocket 协议，不需要浏览器），依次发命令并把返回整理成文字；`-i` 交互模式，`--raw` 看原始消息。账号放在仓库外的 `~/.config/wsmud_test/account.json` |
 | `npm run read:xlsx -- 文件.xlsx` | 读取 Excel / CSV 设计表（SheetJS），可输出 JSON；脚本里可 `require("./tools/read_xlsx.js").readTable(file)` |
 | `npm run extract:rar -- 文件.rar 目录` | 解压 RAR（如原版框架 `wsmud2.rar`）到仓库外的空目录，用于对照原版代码；压缩包内容按不可信数据处理，只读不运行 |
 

@@ -39,7 +39,8 @@
     "rank": "node tools/rank_skills.js",
     "flow": "node tools/run_flow.js",
     "flows": "node tools/run_flow.js --all",
-    "check:saves": "node tools/check_saves.js"
+    "check:saves": "node tools/check_saves.js",
+    "play": "node tools/remote_play.js"
   },
   "author": "",
   "license": "ISC",
