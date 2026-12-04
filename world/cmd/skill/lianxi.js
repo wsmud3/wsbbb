@@ -205,7 +205,7 @@ function do_learn(me) {
 function count_speed(me, skillId) {
     let pot = parseInt((me.int + me.query_prop("int")) * (100 + me.query_prop("lianxi_per")
         + me.family.query_temp('lianxi_per', 0)
-        + WORLD.DATA.query_temp("lianxi_per", 0) + (skillId ? me.query_prop(skillId + "_lianxi_per") : 0) + me.int) / 100) * 100;
+        + WORLD.DATA.query_temp("lianxi_per", 0) + (skillId ? me.query_prop(skillId + "_lianxi_per") : 0) + me.int) / 100);
 
     return pot;
 }

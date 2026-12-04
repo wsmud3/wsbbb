@@ -124,7 +124,7 @@ function do_learn(me) {
 
     if (check_skill(me, this.target, this.skill_base) == false) return false;
 
-    var exp = parseInt((me.int + me.query_prop("int")) * (100 + me.query_prop("study_per")) / 100) * 200;
+    var exp = parseInt((me.int + me.query_prop("int")) * (100 + me.query_prop("study_per")) / 100) * 2;
     if (!(exp > 0)) exp = me.int;
 
     this.skill_base.add_exp(me, exp);
