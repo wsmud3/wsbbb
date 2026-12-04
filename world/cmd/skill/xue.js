@@ -283,8 +283,8 @@ function do_learn(me) {
         if (exp > needExp) exp = needExp;
     }
 
-    if (exp > me.pot)
-        return me.notify_fail("你的潜能不够，无法继续学习下去了。");
+    // 单次消耗超过剩余潜能时用掉剩余的（与练习 lianxi 一致），潜能为 0 才在开头停下
+    if (exp > me.pot) exp = me.pot;
 
     if (this.skill_base.type === SKILL_TYPES.KNOWLEDGE) {
         let diff = me.query_prop('haoranqi');
@@ -303,7 +303,7 @@ function do_learn(me) {
 function count_speed(me) {
     let pot = parseInt((me.int + me.query_prop("int")) *
         (100 + me.query_prop("study_per") + me.family.query_temp('study_per', 0)
-            + WORLD.DATA.query_temp("study_per", 0) + me.int) / 100) * 300;
+            + WORLD.DATA.query_temp("study_per", 0) + me.int) / 100) * 3;
 
     return pot;
 }
