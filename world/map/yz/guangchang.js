@@ -23,7 +23,7 @@ function climb_tree(me, par) {
     if (me.gender == 1) {
         in_msg = me.name + "战战兢兢地从下面爬了上来。";
     } else {
-        in_msg = me.per > 40 ? "一阵清香飞来，你定眼一看，" + me.name + "已经婷婷玉立在你眼前。" : me.name + "气喘嘘嘘地爬了上来。";
+        in_msg = me.per > 40 ? "一阵清香飞来，你定眼一看，" + me.name + "已经婷婷玉立在你眼前。" : me.name + "气喘吁吁地爬了上来。";
     }
     me.moveto("yz/tree1", leave_msg, in_msg);
 }

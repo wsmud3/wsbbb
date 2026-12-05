@@ -64,7 +64,7 @@ this.enter = function (me, count, objid, from) {
         }
         sell_obj = me.add_obj(sellitem.path, buy_count);
         if (sell_obj) {
-            me.send_room("$N从$n购买了" + UTIL.to_c(buy_count) + sell_obj.unit + sell_obj.color_name + "。", target);
+            me.send_room("$N从$n购买了" + UTIL.to_cn(buy_count) + sell_obj.unit + sell_obj.color_name + "。", target);
 
             if (target.on_sell_item) target.on_sell_item(me, sell_obj, count);
             if (target.gongji_sell) {
@@ -83,7 +83,7 @@ this.enter = function (me, count, objid, from) {
             }
             sell_obj = me.add_obj(sellitem.path, buy_count);
             if (sell_obj) {
-                me.send_room("$N从$n购买了" + UTIL.to_c(buy_count) + sell_obj.unit + sell_obj.color_name + "。", target);
+                me.send_room("$N从$n购买了" + UTIL.to_cn(buy_count) + sell_obj.unit + sell_obj.color_name + "。", target);
             }
 
             me.send('{type:"dialog",dialog:"list",id:"' + sellitem.id + '",sell:' + buy_count + (target.gongji_sell ? ',"gongji":' + me.query_temp("gongji", 0) : '') + '}');

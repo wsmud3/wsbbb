@@ -101,6 +101,10 @@ UTIL = {
     C_STR: "零一二三四五六七八九",
     C_STR2: ["", "十", "百", "千", "万", "亿"],
     C_STR3: ["", "万", "亿"],
+    // 数量＋量词用：2 写「两」（两块、两张），其余同 to_c；序数（第二）仍用 to_c
+    to_cn: function (num) {
+        return num == 2 ? "两" : UTIL.to_c(num);
+    },
     to_c: function (num) {
         if (!num) return "";
         var str = "";

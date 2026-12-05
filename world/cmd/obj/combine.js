@@ -24,7 +24,7 @@ this.enter = function (player, objid, count) {
             if (result.is_equipment && result.grade > 5) {
                 COMMAND.DO("rumor", "听说有人合成了" + result.unit_name(1)+ "。");
             }
-            player.notify("你合成了" + UTIL.to_c(result_count) + result.unit + result.color_name + "。");
+            player.notify("你合成了" + UTIL.to_cn(result_count) + result.unit + result.color_name + "。");
         } else {
             player.notify("合成" + obj.color_name + "失败。");
         }
@@ -32,7 +32,7 @@ this.enter = function (player, objid, count) {
         for (let i = 0; i < result_count; i++) {
             let result = player.add_obj(obj.combine_to, 1);
             if (result) {
-                player.notify("你合成了" + UTIL.to_c(1) + result.unit + result.color_name + "。");
+                player.notify("你合成了" + UTIL.to_cn(1) + result.unit + result.color_name + "。");
             }
         }
     }

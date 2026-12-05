@@ -61,7 +61,7 @@ this.enter = function (me, count, arg) {
         // }
 
         // move_item = st.push_item(move_item);
-        me.send("你把" + UTIL.to_c(move_count) + move_item.unit + move_item.color_name + "存入仓库。");
+        me.send("你把" + UTIL.to_cn(move_count) + move_item.unit + move_item.color_name + "存入仓库。");
 
         return me.notify('{type:"dialog",dialog:"list",id:"' +\narg + '",storeid:"' + move_item.id + '",store:' +
             move_count + ',sum:' + target.stores.length + '}');
@@ -115,7 +115,7 @@ this.store_all = function (target, me) {//target仓库所有人=玩家 me玩家�
         if (indexIn >= 0) {
             let store_item = target.stores[indexIn];
             store_item.count += move_item.count;
-            me.send("你把" + UTIL.to_c(move_item.count) + move_item.unit + move_item.color_name + "存入仓库。");
+            me.send("你把" + UTIL.to_cn(move_item.count) + move_item.unit + move_item.color_name + "存入仓库。");
             target.notify('{type:"dialog",dialog:"list",id:"' + move_item.id + '",storeid:"' + store_item.id + '",store:' + move_item.count + '}');
             me.items.splice(i, 1);
 				// Notify pack of item removal (splice bypasses items_changed)

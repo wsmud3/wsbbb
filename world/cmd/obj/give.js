@@ -51,14 +51,14 @@ this.enter = function (player, target, count, objid) {
         obj = player.remove_obj(obj, count);
         if (obj) {
             target.add_obj(obj);
-            player.send_room("$N给了$n" + UTIL.to_c(count) + obj.unit + obj.color_name + "。", target);
+            player.send_room("$N给了$n" + UTIL.to_cn(count) + obj.unit + obj.color_name + "。", target);
         }
         return;
     }
     if (target.on_accept && target.on_accept(player, obj, count)) {
         obj = player.remove_obj(obj, count);
         if (obj) {
-            player.send_room("$N给了$n" + UTIL.to_c(count) + obj.unit + obj.color_name + "。", target);
+            player.send_room("$N给了$n" + UTIL.to_cn(count) + obj.unit + obj.color_name + "。", target);
         }
     }
 }

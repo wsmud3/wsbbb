@@ -28,7 +28,7 @@ this.enter = function (me, count, arg) {
 
     moved_obj = me.push_item(moved_obj);
     me.stores = obj.items;
-    me.send_room("$N从仓库里取出" + UTIL.to_c(move_count) + moved_obj.unit + moved_obj.color_name + "。");
+    me.send_room("$N从仓库里取出" + UTIL.to_cn(move_count) + moved_obj.unit + moved_obj.color_name + "。");
 
     me.notify('{type:"dialog",dialog:"list",id:"' + moved_obj.id + '",storeid:"' + arg + '",store:' + (-move_count) + '}');
 

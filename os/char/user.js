@@ -254,7 +254,7 @@ USER.prototype.disconnect = function (isreplace) {
 if (this.environment && this.socket) {
 // this.send_message(this.name + "断线了。");
 if (isreplace)
-this.send("<RED>有人使用你的角色从别的地址登陆游戏，请重新登陆</RED>");
+this.send("<RED>有人使用你的角色从别的地址登录游戏，请重新登录</RED>");
 }
 this.disconnect_time = Date.now();
 if (this.socket) {

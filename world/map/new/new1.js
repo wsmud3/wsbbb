@@ -26,7 +26,7 @@ this.add_action("guid_start", null, function (me) {
     var lv = me.query_temp("new");
     if (lv != 1) return;
     me.set_temp("new", 2);
-    me.notify("指引者愉快的笑了。\n指引者对你说道：点击房间里人物或物品名称，会显示他们的简介和可用指令，你可以选择你想要要的操作。");
+    me.notify("指引者愉快的笑了。\n指引者对你说道：点击房间里人物或物品名称，会显示他们的简介和可用指令，你可以选择你想要的操作。");
 
 
     on_guide(me);
@@ -70,7 +70,7 @@ function on_guide(me) {
     } else if (lv == 3) {
         me.notify("<hig>指引者说到：在房间描述里点击【椅子】，然后坐下去");
     } else if (lv == 4) {
-        me.notify("<hig>指引者对你说道：你打开背包，点击拳脚功夫入门，然后点击学习。</hig>");
+        me.notify("<hig>指引者对你说道：你打开背包，点击拳脚快速入门，然后点击学习。</hig>");
     } else if (lv == 5) {
         me.notify("<hig>指引者对你说道：去南面的训练室杀掉一个木头人，带点战利品回来。</hig>");
     } else if (lv == 6) {

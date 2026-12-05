@@ -42,7 +42,7 @@ function installGlobals() {
             },
         },
         WORLD: { DATA: worldData },
-        UTIL: { to_c: function (n) { return String(n); } },
+        UTIL: { to_c: function (n) { return String(n); }, to_cn: function (n) { return String(n); } },
         ROOM: { Get: function () { return { query_copy2: function () { return { clear_copy: function () {} }; } }; } },
         NPC: { CLONE: function () { return {}; } },
         OBJ: { CREATE: function (p, c) { return { path: p, count: c, unit: '个', color_name: p }; } },

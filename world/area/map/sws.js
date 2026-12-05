@@ -383,7 +383,7 @@ this.sws_grant = function (me, path, count) {
     if (!obj) return false;
     var item = me.add_obj(obj);
     if (!item) return false;
-    me.send("你获得了" + UTIL.to_c(count) + item.unit + item.color_name + "。");
+    me.send("你获得了" + UTIL.to_cn(count) + item.unit + item.color_name + "。");
     return true;
 };
 
@@ -423,7 +423,7 @@ this.sws_grant_bundle = function (me, rewards, silent) {
     }
     for (var si = 0; !silent && si < added.length; si++) {
         var display = added[si].item;
-        me.send("你获得了" + UTIL.to_c(added[si].count) + display.unit + display.color_name + "。");
+        me.send("你获得了" + UTIL.to_cn(added[si].count) + display.unit + display.color_name + "。");
     }
     return true;
 };

@@ -6,6 +6,8 @@ this.regex = /^(?:(\d+)\s)?(\w+)\s+from\s+(.+?)$/;
 this.enter = function (me, par, sk, target) {
     if (me.skill_fixed && me.skill_fixed()) return me.notify(CHARACTER.SKILL_FIXED_MSG);
     if (!sk) return me.notify("你要学习什么技能？");
+    // 潜能为 0 时不让开始（否则第一跳就停、触发 auto_work 再学，循环不止）
+    if (!(me.pot > 0)) return me.notify("你的潜能不够，无法继续学习下去了。");
     target = me.find_obj(target, me.environment);
     if (!target) return me.notify("你要跟谁学习技能？");
 
@@ -170,6 +172,11 @@ function to_next(me) {
         if (!skill_base) return me.notify("没有这个技能。");
         state.max_level = item.max_level;
         state.skill_base = skill_base;
+        // 换技能时同步状态名（名字后的「<学习xxx>」和状态栏），否则一直显示第一项
+        state.title = "学习" + skill_base.name;
+        me.send("{type:\"state\",state:\"你正在" + state.title + "\"" + (state.desc ? ",desc:" + state.desc : "") + "}");
+        me.color_name = null;
+        if (me.environment) me.environment.item_changed(me, true);
         me.notify("<hic>你开始向" + state.target.name
             + "请教有关「" + skill_base.name + "」的疑问。</hic>");
 

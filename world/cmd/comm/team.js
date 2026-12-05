@@ -168,7 +168,7 @@ function team_dice(obj) {
     obj.dice = null;
     this.objs.remove(obj);
     player.add_obj(obj);
-    player.send_team(player.name + "获得" + UTIL.to_c(obj.count) + obj.unit + obj.color_name + "。");
+    player.send_team(player.name + "获得" + UTIL.to_cn(obj.count) + obj.unit + obj.color_name + "。");
 }
 this.team_remove = function (me, user) {
     var tm = me.team;

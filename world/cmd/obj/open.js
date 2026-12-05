@@ -18,7 +18,7 @@ this.enter = function (player, objid) {
                 //if (item.is_equipment && item.grade > 5) {
                 //    COMMAND.DO("rumor", "听说有人得到了一" + item.unit + item.name + "。");
                 //}
-                player.notify("你从" + obj.color_name + "里面拿出来" + UTIL.to_c(items[i].count) + item.unit + item.color_name + "。");
+                player.notify("你从" + obj.color_name + "里面拿出来" + UTIL.to_cn(items[i].count) + item.unit + item.color_name + "。");
             }
         }
     }

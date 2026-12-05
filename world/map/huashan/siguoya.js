@@ -1,6 +1,6 @@
 ﻿this.inherits(ROOM);
 this.name = "思过崖"
-this.desc = "这里便是华山派弟子受罚思过的地方。位于玉女峰顶，正好有一小快平地，一面是深不可测的山谷、一面是陡峭的<cmd cmd='look bi'>悬壁</cmd>，零零落落的有几快山石。";
+this.desc = "这里便是华山派弟子受罚思过的地方。位于玉女峰顶，正好有一小块平地，一面是深不可测的山谷、一面是陡峭的<cmd cmd='look bi'>悬壁</cmd>，零零落落的有几块山石。";
 this.exits = { "northdown": "huashan/xiaojing" };
 
 this.set_item("bi", "峭壁", "你看着看着忽然发现有一处石壁上的青苔比别处少得多。不禁想....", [[

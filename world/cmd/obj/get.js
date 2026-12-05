@@ -45,9 +45,9 @@ this.enter = function (player, count, objid, from) {
         obj.count = get_count;
         player.add_obj(obj);
         if (from) {
-            player.send_room("$N从" + parent.name + "里拿出来" + UTIL.to_c(get_count) + obj.unit + obj.color_name + "。");
+            player.send_room("$N从" + parent.name + "里拿出来" + UTIL.to_cn(get_count) + obj.unit + obj.color_name + "。");
         } else {
-            player.send_room("$N捡起" + UTIL.to_c(get_count) + obj.unit + obj.color_name + "。");
+            player.send_room("$N捡起" + UTIL.to_cn(get_count) + obj.unit + obj.color_name + "。");
             player.environment.item_changed(obj, false);
         }
 

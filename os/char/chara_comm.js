@@ -126,7 +126,7 @@ function get_agestr(age) {
     return age_strs[index];
 }
 function get_skill_desc(level) {
-    if (!level) return "看上去似乎不会任何武功。";
+    if (!level) return "看上去似乎不会任何武功";
 
     if (level < 1000)
         return "的武功看上去似乎" + skill_levels[parseInt(level / 50)];

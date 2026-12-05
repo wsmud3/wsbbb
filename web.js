@@ -1,3 +1,5 @@
+// 游戏里的每日/每周刷新（5 点）、活动时间都按北京时间设计；服务器系统时区是 UTC，不固定会晚 8 小时（北京时间 13 点才刷新）
+process.env.TZ = "Asia/Shanghai";
 const express = require('express');
 const bodyParser = require('body-parser');
 const cookieParser = require('cookie-parser');

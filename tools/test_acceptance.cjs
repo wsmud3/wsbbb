@@ -56,7 +56,7 @@ function loadSws(disk) {
     WORLD: { DATA: { query_temp: (k, d) => d, set_temp() {} } },
     BASE: { read_json: () => disk.text ? JSON.parse(disk.text) : null, write_json: (p, o) => { disk.text = JSON.stringify(o); return true; } },
     OBJ: { CREATE: (p, count) => ({ path: p, count, unit: '个', color_name: p }) },
-    UTIL: { to_c: String }, ROOM: { Get: () => null }, COMMAND: { DO() {} }, USER: { prototype: { die() {} } }
+    UTIL: { to_c: String, to_cn: String }, ROOM: { Get: () => null }, COMMAND: { DO() {} }, USER: { prototype: { die() {} } }
   });
   vm.createContext(c);
   const area = { inherits() {}, set(o) { Object.assign(this, o); }, random: () => 0 };

@@ -14,11 +14,11 @@ OBJ.prototype.init = function (me) {
     this.on_init && this.on_init(me);
 }
 OBJ.prototype.long_name = function () {
-    if (this.combined) return UTIL.to_c(this.count) + this.unit + this.color_name;
+    if (this.combined) return UTIL.to_cn(this.count) + this.unit + this.color_name;
     return this.color_name;
 }
 OBJ.prototype.unit_name = function (count) {
-    return UTIL.to_c(count || this.count) + this.unit + this.color_name;
+    return UTIL.to_cn(count || this.count) + this.unit + this.color_name;
 
 }
 OBJ.prototype.item_to_json = function () {

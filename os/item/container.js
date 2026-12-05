@@ -32,7 +32,7 @@ CONTAINER.prototype.get_desc = function (me) {
         str.push("它里面有：");
         for (var i = 0; i <items.length; i++) {
             var item = items[i];
-            str.push("\t" + UTIL.to_c(item.count) + item.unit + item.color_name);
+            str.push("\t" + UTIL.to_cn(item.count) + item.unit + item.color_name);
         }
     } else {
         str.push("它里面什么都没有。");

@@ -135,7 +135,7 @@ this.reward = function (me, count) {
         var item = me.add_obj(items[i]);
         count = items[i].count || 1;
         if (item) {
-            me.send("你获得了" + UTIL.to_c(count) + item.unit + item.color_name + "。");
+            me.send("你获得了" + UTIL.to_cn(count) + item.unit + item.color_name + "。");
         }
     }
 }
@@ -161,7 +161,7 @@ this.reward3 = function (me, count) {
         var item = me.add_obj(items[i]);
         count = items[i].count || 1;
         if (item) {
-            me.send("你获得了" + UTIL.to_c(count) + item.unit + item.color_name + "。");
+            me.send("你获得了" + UTIL.to_cn(count) + item.unit + item.color_name + "。");
         }
     }
 }
