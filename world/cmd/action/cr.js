@@ -139,7 +139,7 @@ function fb_quick(me, area, isdiff) {
         }
     }
 
-    area.on_quick_over && area.on_quick_over(me);
+    area.on_quick_over && area.on_quick_over(me, isdiff);
 }
 function get_mincount(drops, obj) {
     for (var i = 0; i < drops.length; i++) {

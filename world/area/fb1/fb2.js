@@ -27,5 +27,14 @@
 
 		this.quick_drops = [
 	    { obj: "money/silver", min: 1, max: 10 },
-	    { obj: ["eq/lv0/jd_cloth", "eq/lv0/jd_shoes", "sp/yz/yaoshi", "eq/lv1/cui_sz", "eq/lv1/gold_ring", "sp/yz/box1", "book/book#unarmed", "book/book#parry", "book/book#dodge"], odds: 10000 },
+	    { obj: ["eq/lv0/jd_cloth", "eq/lv0/jd_shoes", "sp/yz/yaoshi", "eq/lv1/cui_sz", "eq/lv1/gold_ring", "book/book#unarmed", "book/book#parry", "book/book#dodge"], odds: 10000 },
 	];
+
+// 小箱子（开出约 1 两黄金）不进普通扫荡池：只在困难扫荡时，每天前 5 次各给一个
+this.on_quick_over = function (me, isdiff) {
+    if (!isdiff) return;
+    if (me.query_temp("cuifu_box_sd", 0) >= 5) return;
+    me.add_temp("cuifu_box_sd", 1, UTIL.diff_time());
+    var obj = me.add_obj("sp/yz/box1", 1);
+    if (obj) me.send("你获得了一" + obj.unit + obj.color_name + "。");
+};
