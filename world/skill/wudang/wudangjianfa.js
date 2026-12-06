@@ -41,7 +41,7 @@ this.pfm = {
         mp: 10,
         use: function (me, target, lv) {
             var per = 70 + parseInt(lv / 10);
-            me.send_room("<hiw>凝神聚气，手中$W回转，划出一个闪亮的剑圈，套向$n而去。</hiw>", target);
+            me.send_room("<hiw>$N凝神聚气，手中$W回转，划出一个闪亮的剑圈，套向$n而去。</hiw>", target);
             for (var i = 0; i < 3; i++) {
                 me.do_attack({
                     target: target,

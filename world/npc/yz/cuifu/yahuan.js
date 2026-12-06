@@ -19,6 +19,8 @@ this.add_action("ok", "救出丫鬟", function (me) {
     var type = me.query_temp("fb/cuifu/yahuan");
     if (!type) {
         me.send_room("$N看了看$n，把旁边的衣服丢给$n，道：穿好衣服，我带你出去。\n$n穿上她的衣服。",this);
+        this.rescuer = me;
+        if (this.environment && this.environment.on_maid_rescued) this.environment.on_maid_rescued();
         this.do_follow(me);
         me.set_temp("fb/cuifu/yahuan", 1);
         me.add_fbscore(10);
@@ -40,6 +42,12 @@ this.add_action("ok", "救出丫鬟", function (me) {
     }
 
 });
+
+// 被救出后她打死的怪（如大门的狼狗）记到救她的玩家的副本分数上；她到大门后不再跟随，按队伍找不到副本
+this.add_fbscore = function (v, max) {
+    var p = this.rescuer || this.follow_target;
+    if (p && p !== this && p.add_fbscore) return p.add_fbscore(v, max);
+};
 
 this.on_enter = function (me) {
     if (!this.follow_target && !me.query_temp("fb/cuifu/yahuan")) {

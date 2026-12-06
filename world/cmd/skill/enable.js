@@ -47,14 +47,14 @@
 	            return false;
 	        baseskill.enable_skill = skill;
 	        sp_skill[base] = true;
-	        me.notify("你决定使用" + sp_skill_base.query_color_name(me) + "做为" + baseskill_base.color_name + "的特殊技能。");
+	        me.notify("你决定使用" + sp_skill_base.query_color_name(me) + "作为" + baseskill_base.color_name + "的特殊技能。");
 	        if (me.is_player)
 	            me.notify('{type:"dialog",dialog:"skills",id:"' + base + '",enable:"' + skill + '"}');
 	        else
 	            me.notify('{type:"dialog",dialog:"skills","from":"' + me.id + '",id:"' + base + '",enable:"' + skill + '"}');
 	    } else {
 	        baseskill.enable_skill = null;
-	        me.notify("你决定取消使用" + old_skill.query_color_name(me) + "做为" + baseskill_base.color_name + "的特殊技能。");
+	        me.notify("你决定取消使用" + old_skill.query_color_name(me) + "作为" + baseskill_base.color_name + "的特殊技能。");
 	        if (me.is_player)
 	            me.notify('{type:"dialog",dialog:"skills",id:"' + base + '",enable:false}');
 	        else
