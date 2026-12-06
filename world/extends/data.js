@@ -3,7 +3,9 @@ const STATS = WORLD.STATS;
 const DATA = WORLD.DATA;
 DATA.exps = [15, 20, 30, 40, 50, 100, 200, 80, 90, 100, 110, 120, 130];
 
-DATA.stone_values = [1000, 5000, 30000, 150000, 1000000, 10000000];
+// 宝石标价（当铺按此全额收购），下标 = grade - 1；1 白银 = 100，1 黄金 = 10000
+// grade1 10 白银、grade2 50 白银、grade3 3 黄金、grade4 10 黄金、grade5 100 黄金、grade6 1000 黄金
+DATA.stone_values = [1000, 5000, 30000, 100000, 1000000, 10000000];
 DATA.book_values = [1, 1000, 5000, 10000, 100000, 500000, 2000000];
 
 DATA.get_exp = function (me) {
