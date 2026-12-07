@@ -4,6 +4,8 @@
 	this.enter = function (player, objid, isok) {
 	    var obj = player.find_obj(objid);
 	    if (!obj) {
+	        if (player.equipment && player.equipment.some(function (e) { return e && e.id == objid; }))
+	            return player.notify("请先脱下这件装备再精炼。");
 	        return player.notify("你要精炼什么装备？");
 	    }
 	    if (!obj.is_equipment || obj.no_jinglian) return player.notify("这个东西没办法精炼。");

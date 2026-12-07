@@ -61,9 +61,9 @@ function do_dazuo(me) {
         let v = me.query_skill(me.force_skill.id, 0) + me.con;
         v = v + (me.con * (me.query_prop("con") + v));
         v = parseInt(v * (100 + me.query_prop("dazuo_per")) / 100) * 100;
-        me.notify("<hig>你的内力恢复了" + v + "点。</hig>");
-		// 防呆：恢复内力不超过当前内力上限
+		// 防呆：恢复内力不超过当前内力上限（先截断再提示，提示的是实际恢复量）
 		if (me.mp + v > me.max_mp) v = me.max_mp - me.mp;
+        me.notify("<hig>你的内力恢复了" + v + "点。</hig>");
         me.add_mp(v);
     } else {
         if (max > me.max_mp) {

@@ -2,7 +2,7 @@
 this.inherits(ROOM);
 this.name = "小花园"
 this.no_fight = true;
-this.desc = "这是你家的花园，迎面是一个小池塘，池塘里一群群的鱼儿游来游去，边上摆着一些奇形怪状的石头，水池的两旁种满了花花草草，郁郁葱葱，看上去有不少的珍惜品种"
+this.desc = "这是你家的花园，迎面是一个小池塘，池塘里一群群的鱼儿游来游去，边上摆着一些奇形怪状的石头，水池的两旁种满了花花草草，郁郁葱葱，看上去有不少的珍稀品种"
 this.exits = { "southwest": "home/yuanzi" };
 this.can_diaoyu = true;
 this.can_caiyao = true;
