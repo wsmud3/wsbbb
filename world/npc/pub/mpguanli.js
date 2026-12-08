@@ -40,19 +40,22 @@
 	        return [];
 	    }
 	    var today = new Date().getDate();
-	    if (this._goods_date !== today) {
-	        this._goods = null;
+	    // 货单按玩家分开缓存（装备部位、元晶都是按人刷的；原来整个 NPC 共用一份，第一个打开的人决定所有人的货）
+	    if (this._goods_date !== today || !this._goods_by) {
+	        this._goods_by = {};
 	        this._goods_date = today;
 	    }
-	    if (this._goods) return this._goods;
+	    if (this._goods_by[me.id]) return this._goods_by[me.id];
 	    var list = [];
 
-	    // 元晶 — available to all
-	    var yj = OBJ.CREATE("st/yuanjing");
-	    if (yj) {
-	        yj.count = -1;
-	        yj.value = 100;
-	        list.push(yj);
+	    // 元晶：门派（武馆）职位到长老（sm_level 4）及以上才会出现，每次刷新只有一个，10000 功绩
+	    if (me.query_temp("sm_level", 0) >= 4) {
+	        var yj = OBJ.CREATE("st/yuanjing");
+	        if (yj) {
+	            yj.count = 1;
+	            yj.value = 10000;
+	            list.push(yj);
+	        }
 	    }
 
 	    if (is_wuguan) {
@@ -129,8 +132,8 @@
 	            }
 	        }
 
-	        this._goods = list;
-	        return this._goods;
+	        this._goods_by[me.id] = list;
+	        return list;
 	    }
 
 	    // ===== 正常门派后勤 =====
@@ -232,8 +235,8 @@
 	        }
 	    }
 
-	    this._goods = list;
-	    return this._goods;
+	    this._goods_by[me.id] = list;
+	    return list;
 	};
 
 	const NEEDS_GJ = [500, 5000, 10000, 50000, 100000];
@@ -330,7 +333,7 @@
 	    me.set_temp("gongji_refresh_date", today);
 	    // Re-randomize equipment slots
 	    me.remove_temp("eq_refresh_slots");
-	    this._goods = null;
+	    if (this._goods_by) delete this._goods_by[me.id];
 	    me.notify(this.name + "说道：货物已刷新！");
 	    var cmd = WORLD.COMMANDS["list"];
 	    if (cmd) cmd.enter(me, this.id);

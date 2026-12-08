@@ -8,6 +8,28 @@ DATA.exps = [15, 20, 30, 40, 50, 100, 200, 80, 90, 100, 110, 120, 130];
 DATA.stone_values = [1000, 5000, 30000, 100000, 1000000, 10000000];
 DATA.book_values = [1, 1000, 5000, 10000, 100000, 500000, 2000000];
 
+// 全服每周橙装名额：门派战（掌门替身、长老）、襄阳、世界 BOSS 共用，每周（周一 5 点刷新）全服合计只掉一件。
+// 掉落判定命中橙装后调用：还有名额就占用并返回 true，名额已用返回 false（这件橙装不掉）。
+DATA.claim_weekly_orange = function (source, me) {
+    if (this.query_temp("orange_week", 0)) return false;
+    this.set_temp("orange_week", 1, UTIL.diff_week_time());
+    this.set_temp("orange_week_by", (source || "") + ":" + (me && me.name || ""), UTIL.diff_week_time());
+    return true;
+}
+// 从一批掉落里拿掉橙装（lv5），名额还在时最多放行一件
+DATA.limit_weekly_orange = function (items, source, me) {
+    if (!items || !items.length) return items;
+    var out = [];
+    for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        if (!it) continue;
+        var p = typeof it === "string" ? it : it.path;
+        if (typeof p === "string" && p.indexOf("eq/lv5/") === 0 && !this.claim_weekly_orange(source, me)) continue;
+        out.push(it);
+    }
+    return out;
+}
+
 DATA.get_exp = function (me) {
     return me.random(5) + this.exps[me.level];
 }

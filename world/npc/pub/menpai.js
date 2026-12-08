@@ -67,7 +67,7 @@ function getTitleByLevel(fam, level) {
 function getFamilyWeapon(fam) {
     switch (fam.id) {
         case "GAIBANG": return "staff";
-        case "SHAOLIN": return "weapon";
+        case "SHAOLIN": return "blade";   // 少林 lv1/lv2 的兵器文件叫 weapon，lv3 起叫 blade，见下方 drop_path
         case "XIAOYAO": return "glove";
         default: return "sword";
     }
@@ -139,16 +139,33 @@ this.init_from = function (fam, level) {
     var eqTypes = ["cloth", "head", "shoes", "waist", "wrist"];
     if (weaponType) eqTypes.push(weaponType);
 
+    var drop_path = function (grade, slot) {
+        if (fam.id === "SHAOLIN" && slot === "blade" && grade <= 2) slot = "weapon";
+        return "eq/lv" + grade + "/" + fam.id.toLowerCase() + "/" + slot;
+    };
     this.drop_list = [];
-    for (var i = 0; i < eqTypes.length; i++) {
-        this.drop_list.push({
-            obj: "eq/lv" + dropGrade + "/" + fam.id.toLowerCase() + "/" + eqTypes[i],
-            odds: 1500,
-            min: 1,
-            max: 1,
-        });
+    if (dropGrade >= 5) {
+        // 掌门替身、长老：橙装万分之八（随机一个部位），且受全服每周一件的名额限制（与襄阳、世界 BOSS 共用，见 query_drop）
+        var oranges = [];
+        for (var i = 0; i < eqTypes.length; i++) oranges.push(drop_path(5, eqTypes[i]));
+        this.drop_list.push({ obj: oranges, odds: 8, min: 1, max: 1 });
+    } else {
+        for (var i = 0; i < eqTypes.length; i++) {
+            this.drop_list.push({
+                obj: drop_path(dropGrade, eqTypes[i]),
+                odds: 1500,
+                min: 1,
+                max: 1,
+            });
+        }
     }
     this.is_drop = true;
+    // 掉落过一遍全服每周橙装名额；顺带去掉找不到文件的空物品
+    this.query_drop = function () {
+        var items = CHARACTER.prototype.query_drop.call(this) || [];
+        items = items.filter(function (it) { return !!it; });
+        return WORLD.DATA.limit_weekly_orange ? WORLD.DATA.limit_weekly_orange(items, "门派战", this._drop_killer) : items;
+    };
     this.no_refresh = true;
 
     var self = this;
