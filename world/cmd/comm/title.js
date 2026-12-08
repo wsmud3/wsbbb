@@ -22,7 +22,7 @@ this.enter = function(me, index) {
     }
     if (title) {
         me.title = title.title;
-        me.notify("你决定使用" + title.title + "做为你的称号。");
+        me.notify("你决定使用" + title.title + "作为你的称号。");
 
     } else {
         me.title = null;

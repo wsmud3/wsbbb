@@ -32,17 +32,15 @@
 	        if (!parts[arg]) return me.notify("杨永福摇头道：我不会制作这种饰品。");
 	        me.notify("杨永福说道：告诉我你要制作的饰品的名字。(使用房间频道说出(2-5个汉字)，暴力，色情，政治相关的名字将直接销毁)");
 	        me.wait_input = this.zpmake.bind(this, arg);
-	        me.send_commands("cancle", '我不制作了');
+	        me.send_commands("cancel", '我不制作了');
 	    }
 	};
 
 	this.zpmake = function (arg, me, str) {
-	    if (str == "cancle") {
+	    str = UTIL.read_name_input(me, str, function () {
 	        me.notify("杨永福说道：好吧，可惜了。");
-	        me.wait_input = null;
-	        return;
-	    }
-	    str = str.split(' ')[1];
+	    });
+	    if (str === null) return;
 	    if (!arg) {
 	        me.wait_input = null;
 	        return me.notify("杨永福说道：你要告诉我制作什么。");

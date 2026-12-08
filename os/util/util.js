@@ -316,6 +316,20 @@ UTIL = {
         str.push(parseInt((Date.now() - this.begin) / 1000).toString(16));
         return str.join("");
     },
+    // 等玩家起名（wait_input）时用：只把聊天频道说的话当名字，返回名字；
+    // cancel（兼容旧按钮 cancle）取消；发了别的命令就取消起名、照常执行那条命令（不再把命令当名字吞掉）。
+    // 取消或改执行其他命令时调用 on_cancel 并返回 null。
+    read_name_input: function (me, req, on_cancel) {
+        req = String(req || "").trim();
+        var sp = req.indexOf(" ");
+        var cmd = sp < 0 ? req : req.substring(0, sp);
+        if (/^(say|chat|fam|pty|tm|es|rumor)$/.test(cmd)) return sp < 0 ? "" : req.substring(sp + 1).trim();
+        me.wait_input = null;
+        if (on_cancel) on_cancel();
+        if (req && !/^(cancle|cancel|clearwait)$/.test(cmd)) me.command(req);
+        return null;
+    },
+    // s 是性别：2 取女名，其余（1 男、0 未指定）取男名；原来写成 s==0 才取男名，gender 1 的 NPC 都拿到女名
     random_name: function (s, t) {
         t = t || (parseInt(Math.random() * 2) + 1);
         var str = [];
@@ -327,13 +341,13 @@ UTIL = {
         } else {
             str.push(this.name1[parseInt(Math.random() * this.name1.length)]);
         }
-        if (s == 0) {
+        if (s != 2) {
             str.push(this.name2[parseInt(Math.random() * this.name2.length)]);
         } else {
             str.push(this.name3[parseInt(Math.random() * this.name3.length)]);
         }
         if (parseInt(Math.random() * 4) > 1) {
-            if (s == 0) {
+            if (s != 2) {
                 str.push(this.name2[parseInt(Math.random() * this.name2.length)]);
             } else {
                 str.push(this.name3[parseInt(Math.random() * this.name3.length)]);

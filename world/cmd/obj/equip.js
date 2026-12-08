@@ -4,6 +4,8 @@ this.command = "eq";
 this.enter = function (me, oid) {
     var obj = me.find_obj(oid);
     if (!obj) {
+        if (me.equipment && me.equipment.some(function (e) { return e && e.id == oid; }))
+            return me.notify("你已经装备着了。");
         return me.notify("你要装备什么？");
     }
     if (!obj.is_equipment) {

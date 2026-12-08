@@ -6,7 +6,7 @@ this.grade = 1;
 this.family = FAMILIES.WUDANG;
 this.attack_actions = [
     "$N力灌右臂，一招「七星手」，一拳直出打向$n的$l",
-    "$N身行前探，闪身跨奔$n身侧，一招「推手」，向$n的$l推去",
+    "$N身形前探，闪身跨奔$n身侧，一招「推手」，向$n的$l推去",
     "$N双臂微曲，身行晃动，一招「一条鞭」守中带攻打向$n的$l",
     "$N马步扎稳，左手虚晃，右手握拳一式「直击」迅猛打向$n的胸口",
     "$N施出「雁回头」，纵身跃向空中，双手同时击向$n的$l",
@@ -41,7 +41,7 @@ this.pfm = {
         use: function (me, target, lv) {
             var sh = me.do_attack({
                 target: target,
-                attack_msg: "<hic>$N身行前探，双手抱环向$n推去</hic>",
+                attack_msg: "<hic>$N身形前探，双手抱环向$n推去</hic>",
                 damage_msg: "<hir>$n一时大意，被$P内劲牵引，不由得一个趔趄。</hir>"
             });
             if (sh) {

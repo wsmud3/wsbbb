@@ -59,7 +59,7 @@ this.pfm = {
                 me.send_room("<hic>$N使出空手入白刃的绝招, $n顿时觉得眼前一花，手腕一麻，手中兵刃脱手而出！\n</hic>", target);
                 target.unequip(weap, true, 10000);
             } else {
-                me.send_room("<cyn>$N使出空手入白刃的绝招, 可是$n的看破了$N的企图，立刻采取守势，使$N没能夺下兵刃。</cyn>", target);
+                me.send_room("<cyn>$N使出空手入白刃的绝招, 可是$n看破了$N的企图，立刻采取守势，使$N没能夺下兵刃。</cyn>", target);
             }
         },
         query_desc: function (me, lv) {

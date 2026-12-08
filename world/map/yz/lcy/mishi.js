@@ -1,6 +1,6 @@
 ﻿this.inherits(ROOM);
 this.name = "密室"
-this.desc = "这是一间密室，房间很小，设备也很简陋，一张小床，一张单桌，一个大汉站在哪里小心的戒备这你。";
+this.desc = "这是一间密室，房间很小，设备也很简陋，一张小床，一张单桌，一个大汉站在那里小心地戒备着你。";
 this.exits = { "out": "yz/lcy/fang2" };
 this.set_npc("yz/lcy/maoshiba");
 

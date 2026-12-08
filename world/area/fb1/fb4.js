@@ -19,8 +19,8 @@
 	this.map = [
 	              { n: "大厅", id: "yz/lcy/dating", p: [0, 0], exits: ["u"] },
 	                    { n: "二楼", id: "yz/lcy/erlou", p: [0, -1], exits: ["w", "e"] },
-	                    { n: "西厢房", id: "yz/lcy/fang1", p: [-1, -1] },
-	                    { n: "东厢房", id: "yz/lcy/fang2", p: [1, -1] },
+	                    { n: "东厢房", id: "yz/lcy/fang1", p: [1, -1] },
+	                    { n: "西厢房", id: "yz/lcy/fang2", p: [-1, -1] },
 	                    { n: "密室", id: "yz/lcy/mishi", p: [-2, -1] }
 	];
 	this.drops = ["book/book#blade", "book/book#wuhuduanmendao", "book/bc#wuhuduanmendao", "book/book#whip", "book/bc#yunlongbian", "eq/lv2/hl_bian", "eq/lv1/dandao", "eq/lv1/guanfu", "eq/lv1/wei_neck"];

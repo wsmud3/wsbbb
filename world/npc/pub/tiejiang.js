@@ -38,19 +38,17 @@
 	        }
 	        me.notify("铁匠说道：告诉我你要锻造的武器的名字。(使用房间频道说出(2-5个汉字)，暴力，色情，政治相关的名字将直接销毁)");
 	        me.wait_input = this.dzwq.bind(this, arg);
-	        me.send_commands("cancle", '我不锻造了');
+	        me.send_commands("cancel", '我不锻造了');
 	    }
 	}
 
 	this.dzwq = function (arg, me, str) {
 
-	    if (str == "cancle") {
+	    str = UTIL.read_name_input(me, str, function () {
 	        me.notify("铁匠说道：好吧，可惜了。");
-	        me.wait_input = null;
 	        me.remove_temp('dz');
-	        return;
-	    }
-	    str = str.split(' ')[1];
+	    });
+	    if (str === null) return;
 	    if (!arg) {
 	        me.wait_input = null;
 	        return me.notify("铁匠说道：你要先告诉我锻造的武器类型。");
