@@ -283,11 +283,11 @@ FAMILY.prototype.create_event = function (rm) {
 FAMILY.prototype.get_room = function (rm) {
     return rm.query_copy(this.id);
 }
-// 战场里随机一个房间。门派区域里有些房间不在门派地图中（如华山绝顶是落雁峰临时生成的），不会复制进战场，要跳过
+// 战场里随机一个房间放 NPC：只挑门派地图上的房间（华山绝顶这类隐藏房间也在战场里，但要轻功才上得去，不放 NPC）
 FAMILY.prototype.random_battle_room = function () {
-    var list = [];
-    for (var i = 0; i < this.area.rooms.length; i++) {
-        var copy = this.get_room(this.area.rooms[i]);
+    var list = [], map = this.area.map || [];
+    for (var i = 0; i < map.length; i++) {
+        var base = ROOM.Get(map[i].id), copy = base && this.get_room(base);
         if (copy) list.push(copy);
     }
     return list.random();

@@ -615,6 +615,8 @@ ROOM.prototype.create_by_area = function (area, id, diff_type) {
             for (var m = 0; m < area.map.length; m++) {
                 mapIds[area.map[m].id] = true;
             }
+            // 不在地图上显示、但副本里要能进的房间（如华山绝顶：从落雁峰跳上去）
+            if (area.copy_extra) for (var x = 0; x < area.copy_extra.length; x++) mapIds[area.copy_extra[x]] = true;
         }
         for (var i = 0; i < area.rooms.length; i++) {
             var base_room = area.rooms[i];

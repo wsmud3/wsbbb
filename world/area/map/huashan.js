@@ -10,6 +10,8 @@ this.set({
     sp: "剑法突出，伤害高，气血防御低",
     family: "HUASHAN"
 });
+// 华山绝顶不在地图上（落雁峰轻功 800 才跳得上去），但门派战等副本里也要能跳上去，不能落回正式世界
+this.copy_extra = ["huashan/jueding"];
 this.map = [
     { n: "练武场", id: "huashan/lianwu", p: [0, 0], exits: ["n", "s", "e"] },
     { n: "客厅", id: "huashan/keting", p: [0, -1], exits: ["e"] },

@@ -17,6 +17,23 @@ module.exports = {
             const a = FAMILIES.WUDANG.npcs || [], b = FAMILIES.HUASHAN.npcs || [];
             return (a.length >= 7 && b.length >= 7) || "武当 " + a.length + " 华山 " + b.length;
         } },
+        { name: "华山战场里有绝顶，在战场落雁峰跳上去落在战场里", check: me => {
+            const jd = ROOM.Get("huashan/jueding").query_copy("HUASHAN");
+            if (!jd) return "华山战场没有绝顶";
+            const ly = ROOM.Get("huashan/luoyan").query_copy("HUASHAN");
+            const home = me.environment;
+            me.moveto(ly);
+            const old = me.query_skill; me.query_skill = (id, d) => (id === "dodge" ? 1000 : old.call(me, id, d));
+            try { me.command("jumpup " + ly.id); } finally { me.query_skill = old; }
+            const ok = me.environment === jd;
+            const where = me.environment && me.environment.path + "/" + me.environment.owner;
+            me.moveto(home);
+            return ok || "跳到了 " + where;
+        } },
+        { name: "战场 NPC 不会刷在绝顶", check: () => {
+            const jd = ROOM.Get("huashan/jueding").query_copy("HUASHAN");
+            return !jd.items.some(o => o.path && o.path.indexOf("pub/menpai") === 0) || "绝顶上有战场 NPC";
+        } },
         "goto fam3",
         { name: "goto fam3 进入武当战场", check: me => (me.environment && me.environment.is_shadow !== undefined && FAMILIES.WUDANG.area && me.environment.parent === FAMILIES.WUDANG.area) || "所在 " + (me.environment && me.environment.path) },
         { cmd: "look", wait: 31 * 60000 },
