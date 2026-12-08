@@ -81,7 +81,9 @@ this.on_finish = function (me) {
         }
         pot = pot * sm;
     }
-    me.add_temp('gongji', gongji);
+    // 走门派的 add_gongji：除了加到玩家身上，还计入门派功绩榜，每天 20 点按榜选首席（原来直接 add_temp，榜永远是空的）
+    if (me.family && me.family.add_gongji) me.family.add_gongji(me, gongji);
+    else me.add_temp('gongji', gongji);
     // 帮派活跃度：完成师门任务为帮派贡献活跃度
     var pt = me.query_party();
     var ptMsg = "";

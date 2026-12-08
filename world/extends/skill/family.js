@@ -48,6 +48,9 @@ FAMILY.prototype.on_famnpc_relive = function () {
         this.equip(this.items[0]);
     }
 }
+// 门派战门派分（不对玩家显示）：按被杀 NPC 的品级，绿 1、蓝 2、黄 5、紫 10、橙 50、红 100
+const BATTLE_SCORES = [0, 1, 2, 5, 10, 50, 100];
+FAMILY.BATTLE_SCORES = BATTLE_SCORES;
 FAMILY.prototype.on_npc_die = function (me) {
     //这里的this是被击杀的NPC
     var fam = FAMILIES[this.family.id];
@@ -64,7 +67,11 @@ FAMILY.prototype.on_npc_die = function (me) {
         } else {
             var reward = this.grade || 1;
             me.notify("<hiy>你击杀了" + fam.name + "的弟子，门派功绩增加" + reward + "。</hiy>");
-            me.add_temp("gongji", reward);
+            fam2.add_gongji(me, reward);
+            // 门派分记到击杀者的门派；个人分另记一份（一小时），供战后结算用
+            var pts = BATTLE_SCORES[Math.min(6, Math.max(1, this.grade || 1))];
+            fam2.add_score(me, pts);
+            me.add_temp("fam_battle_pts", pts, 3600000);
 
             // 帝珀碎片: daily first 武帝 NPC (grade 5) kill with >3% damage
             if (this.record_damage && this.sum_damages > 0 && this.grade >= 5) {
@@ -148,9 +155,9 @@ FAMILY.prototype.check_battle = function (npc, killer, target) {
 
     this.begin_attack(to_fam);
     to_fam.begin_attack(this);
-    npc.send_fam("<hiy>\n你的门派和" + to_fam.name + "的战斗开始了，请回门派防守或者进攻对方门派。\n战斗时间30分钟，结束条件是对方或己方掌门被击杀。</hiy>");
+    npc.send_fam("<hiy>\n你的门派和" + to_fam.name + "的战斗开始了，请回门派防守或者进攻对方门派。\n战斗时间30分钟，时间到时击杀对方弟子更多的一方占得优势。</hiy>");
 
-    to_fam.send("<hiy>\n你的门派和" + this.name + "的战斗开始了，请回门派防守或者进攻对方门派。\n战斗时间30分钟，结束条件是对方或己方掌门被击杀。</hiy>");
+    to_fam.send("<hiy>\n你的门派和" + this.name + "的战斗开始了，请回门派防守或者进攻对方门派。\n战斗时间30分钟，时间到时击杀对方弟子更多的一方占得优势。</hiy>");
 
 
 }
@@ -437,9 +444,13 @@ FAMILY.prototype.set_dadizi = function (id, name) {
     WORLD.DATA.set_temp(this.id + "_top", id);
     WORLD.DATA.set_temp(this.id + "_top_name", name);
     if (this.first_npc) {
-        if (this.first_npc.environment.is_shadow) {
-            var rm = ROOM.Get(this.first_npc.environment.path);
-            var npc = rm.find_obj_bypath('pub/dadizi#' + this.id);
+        // 首席 NPC 在副本影子房间里，或者还没放进房间（刚克隆出来）时，到门派配置的房间里找正身
+        var env = this.first_npc.environment;
+        if (!env || env.is_shadow) {
+            var dpath = 'pub/dadizi#' + this.id, rpath = env && env.path;
+            if (!rpath && this.def_npcs) for (var di = 0; di < this.def_npcs.length; di++) if (this.def_npcs[di][0] === dpath) rpath = this.def_npcs[di][1];
+            var rm = rpath && ROOM.Get(rpath);
+            var npc = rm && rm.find_obj_bypath(dpath);
             if (npc) {
                 this.first_npc = npc;
             } else {

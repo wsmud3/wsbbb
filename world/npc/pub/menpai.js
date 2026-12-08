@@ -14,7 +14,8 @@ this.set({
     is_drop: false
 });
 
-const LEVEL_COLORS = ["hig", "hic", "hiy", "HIM", "HIZ"];
+// 与全游戏品级颜色一致：绿、蓝、黄、紫、橙（门派分按这个品级算，见 extends/skill/family.js 的 BATTLE_SCORES）
+const LEVEL_COLORS = ["hig", "hic", "hiy", "hiz", "hio"];
 const LEVEL_STATS = [
     { hp: 80000, mp: 30000, str: 300, con: 300, dex: 250, int: 200 },
     { hp: 200000, mp: 80000, str: 600, con: 600, dex: 500, int: 400 },
