@@ -163,6 +163,12 @@ this.init_from = function (fam, level) {
     this.is_drop = true;
     // 掉落过一遍全服每周橙装名额；顺带去掉找不到文件的空物品
     this.query_drop = function () {
+        // 紫色（精英）：击杀者（随从算主人）打够 3% 且当天还在前 10 次参与击杀之内才有尸体掉落；次数在 on_died 里记
+        if (this.grade === 4) {
+            var k = this._drop_killer, owner = k && (k.is_player ? k : (k.master && WORLD.getUser(k.master)));
+            var share = owner && this.sum_damages > 0 ? ((this.damages && this.damages[owner.id]) || 0) / this.sum_damages : 0;
+            if (!owner || share < 0.03 || FAMILY.purple_left(owner) <= 0) return [];
+        }
         var items = CHARACTER.prototype.query_drop.call(this) || [];
         items = items.filter(function (it) { return !!it; });
         return WORLD.DATA.limit_weekly_orange ? WORLD.DATA.limit_weekly_orange(items, "门派战", this._drop_killer) : items;

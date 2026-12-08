@@ -297,6 +297,12 @@
 	    if (cmd) cmd.enter(me, this.id);
 	});
 
+	// 门派战战利品：武帝及以上每天在这里领一次（门派战结束时活动里的「领取战利品」也是同一份，领过就不能再领）
+	this.add_action("mpz_loot", "领取战利品", function (me) {
+	    if (me.family !== this.family || this.family === FAMILIES.NONE) return me.notify(this.name + "对你说道：你不是本派弟子。");
+	    this.family.battle_settle(me);
+	});
+
 	this.add_action("gongji_refresh", "刷新货物", function (me) {
 	    if (me.family !== this.family) return me.notify("你不是本派弟子。");
 	    var today = new Date().getDate();

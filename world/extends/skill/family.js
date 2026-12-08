@@ -48,6 +48,80 @@ FAMILY.prototype.on_famnpc_relive = function () {
         this.equip(this.items[0]);
     }
 }
+// ── 门派战掉落规则（2026-12-08 用户定）──
+// 紫色（精英）：每人每天前 10 次「参与击杀」（打够 3% 伤害）才有掉落，第一次必得一枚圣元碎片（直接进背包）；
+//   尸体上的紫装只有击杀者当天还在前 10 次内才会掉（见 pub/menpai 的 query_drop）。
+// 橙色（长老、掌门替身）：每天第一次参与击杀得一枚帝珀碎片（直接进背包）；橙装万分之八，受全服每周一件名额限制。
+// 领取战利品（武帝及以上，每天一次）：等于补齐当天还没用完的 10 次紫色、3 次橙色（2 长老 1 掌门）的掉落。
+FAMILY.PURPLE_DAILY = 10;
+FAMILY.ORANGE_DAILY = 3;
+FAMILY.battle_participants = function (npc, npc_fam) {
+    var out = [];
+    if (!npc || !npc.damages || !(npc.sum_damages > 0)) return out;
+    for (var id in npc.damages) {
+        if (!(npc.damages[id] / npc.sum_damages >= 0.03)) continue;
+        var u = WORLD.getUser(id);
+        if (!u || !u.family || u.family === npc_fam || u.family.battle_family !== npc_fam.id) continue;
+        out.push(u);
+    }
+    return out;
+}
+FAMILY.purple_left = function (me) { return Math.max(0, FAMILY.PURPLE_DAILY - me.query_temp("mpz_zi", 0)); }
+// 记一次紫色参与击杀；当天第一次发圣元碎片。返回这次是否还在前 10 次内
+FAMILY.count_purple = function (me, npc_name) {
+    if (FAMILY.purple_left(me) <= 0) return false;
+    var n = me.add_temp("mpz_zi", 1, UTIL.diff_time());
+    if (n === 1) {
+        var sy = me.add_obj("st/sy", 1);
+        if (sy) me.notify("<hiz>你参与击杀" + (npc_name || "精英弟子") + "，获得了一枚" + sy.color_name + "！</hiz>");
+    }
+    return true;
+}
+FAMILY.give_daily_dipper = function (me, npc_name) {
+    var today = new Date().getDate();
+    if (me.query_temp("dipper_daily", 0) === today) return false;
+    var dp = me.add_obj("st/dp", 1);
+    if (!dp) return false;
+    me.set_temp("dipper_daily", today);
+    me.notify("<hio>你参与击杀" + (npc_name || "门派长老") + "，获得了一枚" + dp.color_name + "！</hio>");
+    return true;
+}
+// 领取战利品：武帝及以上每天一次（门派战结束的活动里，或后勤处补领）
+FAMILY.prototype.battle_settle = function (me) {
+    if (!me || !me.is_player) return;
+    if (!me.family || me.family === FAMILIES.NONE) return me.notify("你没有门派，没有战利品可领。");
+    if (me.level < 5) return me.notify("只有武帝及以上的弟子能领取战利品，你可以亲自参加门派战。");
+    if (me.query_temp("mpz_claim", 0)) return me.notify("你今天已经领过战利品了。");
+    var foes = [];
+    for (var k in FAMILIES) { var fm = FAMILIES[k]; if (fm && fm !== me.family && fm.can_battle && fm.npc_skills) foes.push(fm); }
+    if (!foes.length) return me.notify("现在没有可领的战利品。");
+    var foe = foes.random();
+    var purple = FAMILY.purple_left(me), orange = Math.max(0, FAMILY.ORANGE_DAILY - me.query_temp("mpz_cheng", 0));
+    var items = [];
+    var roll = function (level, times) {
+        if (times <= 0) return;
+        var npc = NPC.CLONE("pub/menpai");
+        if (!npc) return;
+        npc.init_from(foe, level);
+        for (var i = 0; i < times; i++) items = items.concat(OBJ.create_by_odds(npc.drop_list).filter(function (o) { return !!o; }));
+        if (npc.destroy) npc.destroy();
+    };
+    roll(3, purple);
+    roll(4, orange);
+    items = WORLD.DATA.limit_weekly_orange(items, "门派战战利品", me);
+    if (items.length && me.is_full(items.length)) return me.notify("你的背包空间不够，先腾出" + items.length + "格再来领取。");
+    me.set_temp("mpz_claim", 1, UTIL.diff_time());
+    me.notify("<hiy>你领取了门派战的战利品。</hiy>");
+    for (var pi = 0; pi < purple; pi++) FAMILY.count_purple(me);
+    if (orange > 0) me.add_temp("mpz_cheng", orange, UTIL.diff_time());
+    FAMILY.give_daily_dipper(me);
+    for (var j = 0; j < items.length; j++) {
+        var got = me.add_obj(items[j]);
+        if (got) me.notify("你获得了" + got.unit_name() + "。");
+    }
+    if (!purple && !orange) me.notify("你今天已经亲自打满了门派战的掉落次数。");
+}
+
 // 门派战门派分（不对玩家显示）：按被杀 NPC 的品级，绿 1、蓝 2、黄 5、紫 10、橙 50、红 100
 const BATTLE_SCORES = [0, 1, 2, 5, 10, 50, 100];
 FAMILY.BATTLE_SCORES = BATTLE_SCORES;
@@ -72,21 +146,14 @@ FAMILY.prototype.on_npc_die = function (me) {
             var pts = BATTLE_SCORES[Math.min(6, Math.max(1, this.grade || 1))];
             fam2.add_score(me, pts);
             me.add_temp("fam_battle_pts", pts, 3600000);
-
-            // 帝珀碎片: daily first 武帝 NPC (grade 5) kill with >3% damage
-            if (this.record_damage && this.sum_damages > 0 && this.grade >= 5) {
-                var myDmg = (this.damages && this.damages[me.id]) || 0;
-                if (myDmg / this.sum_damages > 0.03) {
-                    var today = new Date().getDate();
-                    var lastDate = me.query_temp("dipper_daily", 0);
-                    if (lastDate !== today) {
-                        me.set_temp("dipper_daily", today);
-                        var dp = OBJ.CREATE("st/dp");
-                        if (dp) {
-                            me.add_item(dp);
-                            me.notify("<HIZ>你对" + this.name + "造成了" + Math.floor(myDmg / this.sum_damages * 100) + "%的伤害，获得了一枚<HIZ>帝珀碎片</HIZ>！</HIZ>");
-                        }
-                    }
+            // 紫色（精英）、橙色（长老、掌门替身）：所有打够 3% 伤害的敌派玩家都算「参与击杀」，碎片直接进背包
+            var parts = FAMILY.battle_participants(this, fam);
+            for (var pi = 0; pi < parts.length; pi++) {
+                var pu = parts[pi];
+                if (this.grade === 4) FAMILY.count_purple(pu, this.name);
+                else if (this.grade >= 5) {
+                    pu.add_temp("mpz_cheng", 1, UTIL.diff_time());
+                    FAMILY.give_daily_dipper(pu, this.name);
                 }
             }
         }

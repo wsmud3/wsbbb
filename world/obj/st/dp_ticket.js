@@ -10,6 +10,18 @@ this.set({
     grade: 5,
 });
 this.otype = 2;
+// 同一张券两个品级：st/dp_ticket = 品级 5（帝珀碎片合成，换橙色门派装备）；
+// st/dp_ticket#4 = 品级 4（圣元碎片合成，换紫色门派装备，日后加襄阳装备）
+this.EQ_GRADE = 5;
+this.on_create = function (path, par) {
+    var g = par ? parseInt(par.substr(1)) : 5;
+    if (g !== 4) return;
+    this.path = path + par;
+    this.EQ_GRADE = 4;
+    this.grade = 4;
+    this.value = 500000;
+    this.desc = "一张门派装备兑换券，使用后可兑换任意门派的任意一件紫色（四品）装备。";
+};
 
 // 门派显示顺序
 this.FACTION_ORDER = ['wudang', 'huashan', 'emei', 'shaolin', 'gaibang', 'xiaoyao', 'sunv', 'shashou'];
@@ -55,6 +67,19 @@ this.on_use = function (me, par) {
         return false;
     }
 
+    var eqDir = "eq/lv" + this.EQ_GRADE + "/";
+    // 步骤4：确认兑换（参数以 ! 开头）。原来放在下面的 faction_slot 分支里，「!门派」先被当成门派名查部位，永远兑换不了
+    if (par[0] === '!') {
+        par = par.substring(1);
+        var cIdx = par.indexOf('_');
+        var cFaction = par.substring(0, cIdx), cSlot = par.substring(cIdx + 1);
+        var cSlots = this.FACTION_SLOTS[cFaction];
+        if (cIdx <= 0 || !cSlots || !cSlots[cSlot]) return me.notify("无效的选择。");
+        var got = me.add_obj(eqDir + cFaction + "/" + cSlots[cSlot], 1);
+        if (!got) { me.notify("兑换失败，请重试。"); return false; }
+        me.notify("你使用" + this.color_name + "兑换了" + (this.FACTION_NAMES[cFaction] || cFaction) + (this.SLOT_NAMES[cSlots[cSlot]] || cSlot) + "「" + got.color_name + "」。");
+        return;
+    }
     // 检查是否为 faction_slot 格式（如 wudang_sword）
     var usIdx = par.indexOf('_');
     if (usIdx > 0) {
@@ -66,28 +91,7 @@ this.on_use = function (me, par) {
         }
         var fname = this.FACTION_NAMES[faction] || faction;
         var sname = this.SLOT_NAMES[slots[slot]] || slot;
-        var eqPath = "eq/lv5/" + faction + "/" + slots[slot];
-
-        // Check if this is a confirmation (par starts with '!')
-        if (par[0] === '!') {
-            // 步骤4：确认兑换
-            par = par.substring(1);
-            var usIdx2 = par.indexOf('_');
-            faction = par.substring(0, usIdx2);
-            slot = par.substring(usIdx2 + 1);
-            slots = this.FACTION_SLOTS[faction];
-            eqPath = "eq/lv5/" + faction + "/" + slots[slot];
-            var obj = me.add_obj(eqPath, 1);
-            if (obj) {
-                fname = this.FACTION_NAMES[faction] || faction;
-                sname = this.SLOT_NAMES[slots[slot]] || slot;
-                me.notify("你使用" + this.color_name + "兑换了" + fname + sname + "「" + obj.color_name + "」。");
-            } else {
-                me.notify("兑换失败，请重试。");
-                return false;
-            }
-            return;
-        }
+        var eqPath = eqDir + faction + "/" + slots[slot];
 
         // 步骤3：预览装备属性，询问是否确认
         var preview = OBJ.CREATE(eqPath);
