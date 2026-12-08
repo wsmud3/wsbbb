@@ -69,6 +69,6 @@ for (const data of Object.values(WORLD.ZHENYI.DATA)) {
         if (WORLD.ZHENYI.describe(data, intent, 1).startsWith("纯机制：")) pureMechanics.push(intent.effect);
     }
 }
-assert.deepStrictEqual(pureMechanics, ["sl_vajra"], "纯机制真意清单发生变化时必须显式复核");
+assert.deepStrictEqual(pureMechanics, [], "纯机制真意清单发生变化时必须显式复核（旧版金刚不坏已随七派旧真意删除）");
 
-console.log("真意界面与流程通过：原生技能样式、grade 色阶、精确描述、悟痕道具、NPC 扫荡、公共禁地和独立试炼均已静态校验；纯机制真意 1 项。");
+console.log("真意界面与流程通过：原生技能样式、grade 色阶、精确描述、悟痕道具、NPC 扫荡、公共禁地和独立试炼均已静态校验。");

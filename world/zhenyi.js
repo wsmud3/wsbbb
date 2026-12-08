@@ -6,6 +6,8 @@
         GAIBANG: "js", XIAOYAO: "lhfd", SHASHOU: "xl", SUNV: "yc"
     };
     var KEY_TO_FAMILY = {};
+    // 已删除旧版真意的禁地 key（数据已不在 DATA 里，迁移时清理玩家身上的残留记录）
+    var REMOVED_KEYS = ["zw", "dmd", "jdfg", "js", "lhfd", "xl", "yc"];
     for (var fid in FAMILY_TO_KEY) KEY_TO_FAMILY[FAMILY_TO_KEY[fid]] = fid;
 
     // balance 是门派补强系数。强势门派较克制，弱势门派获得更明显的成长。
@@ -47,90 +49,7 @@
                     avatar_stats: { max_hp: 40000000, max_mp: 500000000, gj: 300000, bj: 70, add_sh_per: 80, diff_downside_per: 80 } })
             ]
         },
-        WUDANG: {
-            name: "太极真意", key: "zw", jd: 3, area: "真武秘境", balance: 1.00,
-            trialRoom: "zw/yanwutai_trial", guide: "执符道人",
-            guideNames: ["听劲道人", "抱元道者", "缠丝剑侍", "守缺真人", "真武道童"],
-            list: [
-                zy(1, "借力", "蓄劲", "听劲关", "counter", ["taijiquan/zhen", "taijijian/lian"], "zw_borrow"),
-                zy(2, "化劲", "卸力", "化劲关", "endure", ["taijishengong/tu"], "zw_yield"),
-                zy(3, "粘劲", "缠势", "粘随关", "control", ["taijijian/rao", "taijiquan/zhen"], "zw_stick"),
-                zy(4, "乱环", "守御", "乱环关", "endure", ["taijijian/sui"], "zw_circle"),
-                zy(5, "无极", "归元", "无极关", "master", ["taijishengong/tu"], "zw_wuji")
-            ]
-        },
-        SHAOLIN: {
-            name: "禅武真意", key: "dmd", jd: 4, area: "达摩洞", balance: 1.00,
-            trialRoom: "dmd/chanwutai_trial", guide: "守洞老僧",
-            guideNames: ["金刚护法", "狮吼罗汉", "般若行者", "罗汉堂首座", "面壁老僧"],
-            list: [
-                zy(1, "金刚不坏", "不灭", "金刚试", "endure", ["yijinjing/zhao"], "sl_vajra"),
-                zy(2, "狮子吼", "震慑", "狮吼试", "control", ["yijinjing/roar"], "sl_roar"),
-                zy(3, "般若心", "封招", "般若试", "resource", ["yizhichan/zhen", "damojian/jiang"], "sl_prajna"),
-                zy(4, "罗汉阵", "镇守", "罗汉试", "endure", ["ranmudao/hu"], "sl_arhat"),
-                zy(5, "禅定", "清净", "禅定试", "master", ["yijinjing/foguang", "shaolinshenfa/lingbo"], "sl_meditate")
-            ]
-        },
-        EMEI: {
-            name: "金顶真意", key: "jdfg", jd: 5, area: "金顶佛光", balance: 1.16,
-            trialRoom: "jdfg/wuxiangtai_trial", guide: "佛灯女尼",
-            guideNames: ["慈航师太", "怒目师太", "双仪剑侍", "倚天剑师", "摄魄行者"],
-            list: [
-                zy(1, "慈航愿", "回春", "慈航试", "endure", ["linjizhuang/xi", "linjizhuang/huifu", "linjizhuang2/xi", "linjizhuang2/huifu"], "em_mercy"),
-                zy(2, "金顶怒目", "反震", "怒目试", "counter", ["jindingzhang/po"], "em_wrath"),
-                zy(3, "灭绝双仪", "剑契", "双剑试", "precision", ["huifengjian/mie", "huifengjian/jue"], "em_twin"),
-                zy(4, "倚天破魔", "破邪", "倚天试", "burst", ["yitianjianfa/yi", "yitianjianfa/hao"], "em_yitian"),
-                zy(5, "九阴摄魄", "夺魄", "摄魄试", "master", ["jiuyinbaiguzhao/duo", "jiuyinbaiguzhao/juan", "jiuyinbaiguzhao2/po", "jiuyinbaiguzhao2/juan"], "em_nineyin")
-            ]
-        },
-        GAIBANG: {
-            name: "降龙真意", key: "js", jd: 6, area: "君山密录", balance: 0.92,
-            trialRoom: "js/chuanwutang_trial", guide: "传功长老",
-            guideNames: ["降龙长老", "飞龙舵主", "摆尾长老", "君山老帮众", "六龙传功使"],
-            list: [
-                zy(1, "亢龙有悔", "刚劲", "亢龙试", "burst", ["xianglongzhang/qi"], "gb_kanglong"),
-                zy(2, "飞龙在天", "连掌", "飞龙试", "precision", ["xianglongzhang/shiba"], "gb_flying"),
-                zy(3, "神龙摆尾", "制敌", "摆尾试", "control", ["dagoubang/chan", "jiaohuabangfa/wu"], "gb_tail"),
-                zy(4, "龙战于野", "血战", "龙战试", "endure", ["huntianqigong/power"], "gb_field"),
-                zy(5, "时乘六龙", "龙劲", "六龙试", "master", ["xianglongzhang/qi", "xianglongzhang/shiba"], "gb_six")
-            ]
-        },
-        XIAOYAO: {
-            name: "逍遥真意", key: "lhfd", jd: 7, area: "琅嬛福地", balance: 0.90,
-            trialRoom: "lhfd/wendaotai_trial", guide: "玉像侍者",
-            guideNames: ["北冥客", "凌波玉女", "白虹使", "生死符使", "琅嬛守卷人"],
-            list: [
-                zy(1, "北冥鲸吞", "纳气", "北冥试", "resource", ["beimingshengong/huifu", "beimingshengong/power"], "xy_beiming"),
-                zy(2, "凌波残影", "轻灵", "凌波试", "precision", ["lingboweibu/lingbo"], "xy_lingbo"),
-                zy(3, "白虹贯日", "掌力", "白虹试", "burst", ["liuyangzhang/po"], "xy_baihong"),
-                zy(4, "生死符", "寒毒", "生死试", "control", ["liuyangzhang/zhong"], "xy_talisman"),
-                zy(5, "无相御风", "化用", "无相试", "master", ["xiaowuxianggong/duo", "xiaowuxianggong/wuwo"], "xy_formless")
-            ]
-        },
-        SHASHOU: {
-            name: "暗杀真意", key: "xl", jd: 8, area: "修罗暗殿", balance: 1.22,
-            trialRoom: "xl/shengloutai_trial", guide: "暗殿司命",
-            guideNames: ["无痕影使", "踏雪客", "穿心刺客", "血债判官", "修罗使"],
-            list: [
-                zy(1, "无声影遁", "先手", "匿影试", "precision", ["taxuexunmei/power"], "ss_shadow"),
-                zy(2, "踏雪暗步", "追魂", "暗步试", "precision", ["taxuexunmei/power", "mantianhuayu/luo"], "ss_step"),
-                zy(3, "穿心刺穴", "破绽", "刺穴试", "burst", ["chuanxinzhang/chuan", "feidao/jiang"], "ss_puncture"),
-                zy(4, "血债必偿", "追命", "血债试", "master", ["shashengjue/power"], "ss_debt"),
-                zy(5, "杀生修罗", "绝境", "修罗试", "endure", ["shashengjue/power", "shashengjue/tuoli", "mantianhuayu/wu"], "ss_asura")
-            ]
-        },
-        SUNV: {
-            name: "九天真意", key: "yc", jd: 9, area: "九天瑶池", balance: 1.26,
-            trialRoom: "yc/jiutantai_trial", guide: "瑶池玉使",
-            guideNames: ["神霄雷使", "玄女侍", "魅魂宫人", "紫电使", "守一仙子"],
-            list: [
-                zy(1, "神霄·雷贯", "雷霆", "神霄试", "precision", ["shenxiaojiumie/wulei", "shenxiaojiumie/yanglei", "shenxiaojiumie2/wulei", "shenxiaojiumie2/yanglei"], "sn_thunder"),
-                zy(2, "玄女·法相", "法相", "法相试", "endure", ["sunvxinjing/faxiang"], "sn_avatar"),
-                zy(3, "天魔·魅魂", "摄心", "魅魂试", "control", ["sunvxinjing/meihun", "jileliuxing/liuxing"], "sn_charm"),
-                zy(4, "紫电·惊霆", "麻痹", "紫电试", "resource", ["zidianjin/chunlei", "zidianjin/tianlei", "zidianjin2/jinglei", "zidianjin2/tianlei"], "sn_purple"),
-                zy(5, "应身·守一", "转伤", "应身试", "master", [], "sn_guard")
-            ]
-        }
+        // 其他七派旧版真意（五道真意 + 十重修炼）已删除，日后参照独孤剑冢重做。
     };
 
     function zy(id, name, mech, trialName, mode, pfms, effect) {
@@ -143,8 +62,6 @@
         return st;
     }
 
-    var UPGRADE_XJ = [0, 0, 100, 150, 220, 300, 400, 520, 660, 820, 1000];
-    var UPGRADE_MAT = [0, 0, 5, 8, 12, 18, 25, 34, 45, 58, 75];
     var MAX_LEVEL = 10, DAILY_LIMIT = 10, ENERGY_COST = 20;
     // 八派禁地合为一处「云湺山」（world/area/map/jindi.js，各大派祖师隐居之处），江湖地图禁地列表只占这一位。
     // 旧版各派各占一位（data.jd = 2～9），迁移时清掉 3～9。
@@ -279,51 +196,7 @@
     // 所有玩家可见数字和战斗结算都只读取这里生成的整数，避免描述与实装分叉。
     function valuesFor(data, intent, level) {
         level = Math.max(1, Math.min(MAX_LEVEL, parseInt(level) || 1));
-        var s = scaleFor(data, level), e = intent.effect;
-        switch (e) {
-            // 无剑：纯机制（不拘兵器施展剑法绝招），没有随重数成长的数值。
-            case "jz_swordless": return {};
-            case "jz_edge": return { damage: percentValue((0.025 + level * 0.004) * s), ignore: percentPointValue((5 + level) * s) };
-            case "jz_counter": return { damage: percentValue((0.08 + level * 0.008) * s) };
-            case "jz_heavy": return { damage: percentValue((0.035 + level * 0.004) * s) };
-            case "jz_wood": return { heal: percentValue((0.012 + level * 0.002) * s), reduction: percentValue((0.05 + level * 0.004) * s) };
-            case "jz_formless": return { damage: percentValue((0.08 + level * 0.006) * s) };
-            case "zw_borrow": return { damage: percentValue((0.10 + level * 0.008) * s) };
-            case "zw_yield": return { reduction: percentValue((0.07 + level * 0.005) * s) };
-            case "zw_stick": return { busy: secondValue((500 + level * 70) * s) };
-            case "zw_circle": return { factor: percentValue((0.14 + level * 0.008) * s), cap: 30 };
-            case "zw_wuji": return { heal: percentValue((0.05 + level * 0.004) * s), cost: percentValue(0.06 * s), cooldown: percentValue(0.06 * s), minimum: 4 };
-            case "sl_vajra": return {};
-            case "sl_roar": return { busy: secondValue((600 + level * 80) * s) };
-            case "sl_prajna": return { seal: secondValue((900 + level * 70) * s) };
-            case "sl_arhat": return { reduction: percentValue((0.04 + level * 0.003) * s), per_enemy: percentValue(0.025 * s), cap: 30 };
-            case "sl_meditate": return { cost: percentValue(0.08 * s), cooldown: percentValue(0.07 * s), minimum: 4 };
-            case "em_mercy": return { heal: percentValue((0.015 + level * 0.0025) * s) };
-            case "em_wrath": return { reflect: percentValue((0.10 + level * 0.006) * s), cap: 50 };
-            case "em_twin": return { damage: percentValue((0.11 + level * 0.008) * s) };
-            case "em_yitian": return { damage: percentValue((0.025 + level * 0.004) * s), ignore: percentPointValue((5 + level) * s) };
-            case "em_nineyin": return { damage: percentValue((0.06 + level * 0.006) * s) };
-            case "gb_kanglong": return { damage: percentValue((0.025 + level * 0.004) * s), ignore: percentPointValue((5 + level) * s) };
-            case "gb_flying": return { damage: percentValue(0.012 * s) };
-            case "gb_tail": return { damage: percentValue((0.10 + level * 0.007) * s) };
-            case "gb_field": return { damage: percentValue((0.06 + level * 0.006) * s) };
-            case "gb_six": return { damage: percentValue((0.08 + level * 0.006) * s) };
-            case "xy_beiming": return { drain: percentValue(0.01 * s), cap: 5 };
-            case "xy_lingbo": return { damage: percentValue((0.07 + level * 0.006) * s), hit: percentValue(0.20 * s) };
-            case "xy_baihong": return { damage: percentValue((0.08 + level * 0.006) * s), cost: 1 };
-            case "xy_talisman": return { extra: percentValue((0.003 + level * 0.0004) * s), cap: 30 };
-            case "xy_formless": return { cost: percentValue(0.10 * s), cooldown: percentValue(0.09 * s), minimum: 4 };
-            case "ss_shadow": return { seal: secondValue((700 + level * 80) * s) };
-            case "ss_step": return { damage: percentValue((0.07 + level * 0.006) * s), hit: percentValue(0.25 * s) };
-            case "ss_puncture": return { damage: percentValue((0.09 + level * 0.007) * s), ignore: percentPointValue((10 + level) * s) };
-            case "ss_debt": return { damage: percentValue((0.13 + level * 0.008) * s) };
-            case "ss_asura": return { damage: percentValue((0.10 + level * 0.008) * s), ignore: percentPointValue((8 + level) * s) };
-            case "sn_thunder": return { ignore: percentPointValue(3 * s) };
-            case "sn_avatar": return { reduction: percentValue((0.06 + level * 0.005) * s) };
-            case "sn_charm": return { damage: percentValue((0.08 + level * 0.006) * s) };
-            case "sn_purple": return { damage: percentValue((0.07 + level * 0.006) * s), extra: percentValue((0.08 + level * 0.01) * s), cap: 40 };
-            case "sn_guard": return { convert: percentValue((0.08 + level * 0.006) * s), cap: 30 };
-        }
+        // 现存唯一的真意「无剑·无招」是纯机制，没有数值。
         return {};
     }
 
@@ -408,49 +281,9 @@
 
     // 面板描述与实际结算共用 valuesFor；level 为 0 时显示第一重预览。
     function describeIntent(data, intent, level) {
-        var v = valuesFor(data, intent, level), e = intent.effect;
+        var e = intent.effect;
         switch (e) {
             case "jz_swordless": return "灭烛见真火，忘剑得神兵。入无剑之境：无论手持何种兵器或空手，皆可施展已装备的剑法绝招。";
-            case "jz_edge": return "绑定绝招命中时，技能伤害提高" + percentText(v.damage) + "，忽视防御提高" + percentText(v.ignore) + "。";
-            case "jz_counter": return "成功招架后获得10秒回锋；下一次技能伤害提高" + percentText(v.damage) + "，触发后消耗。";
-            case "jz_heavy": return "目标当前气血高于70%时，技能伤害提高" + percentText(v.damage) + "。";
-            case "jz_wood": return "紫气东来成功后回复最大气血" + percentText(v.heal) + "，并获得8秒护意；护意减伤" + percentText(v.reduction) + "。";
-            case "jz_formless": return "施展无招期间，首轮技能伤害提高" + percentText(v.damage) + "；10秒内只触发一次。";
-            case "zw_borrow": return "成功招架2次后，12秒内下一次技能伤害提高" + percentText(v.damage) + "，触发后清空层数。";
-            case "zw_yield": return "受到伤害时，每8秒首次受击减伤" + percentText(v.reduction) + "。";
-            case "zw_stick": return "绕字诀或震字诀命中后，使目标忙乱" + secondsText(v.busy) + "；同一目标10秒内只受一次。";
-            case "zw_circle": return "减伤率等于已损气血比例×" + percentText(v.factor) + "，最终减伤上限" + percentText(v.cap) + "。";
-            case "zw_wuji": return "气血低于18%时每600秒触发一次，回复最大气血" + percentText(v.heal) + "并清除负面状态；真武除邪精力消耗降低" + percentText(v.cost) + "，调息降低" + percentText(v.cooldown) + "，调息最低" + v.minimum + "秒。";
-            case "sl_vajra": return "纯机制：每600秒最多抵挡一次致命伤害，将该次伤害压至仅余1点气血。";
-            case "sl_roar": return "狮子吼命中后额外使目标忙乱" + secondsText(v.busy) + "；同一目标12秒内只受一次。";
-            case "sl_prajna": return "惊魔一指或达摩三绝命中后，封锁目标绝招" + secondsText(v.seal) + "。";
-            case "sl_arhat": return "同时被2名敌人攻击时减伤" + percentText(v.reduction) + "；每多1名敌人增加" + percentText(v.per_enemy) + "，最终上限" + percentText(v.cap) + "。";
-            case "sl_meditate": return "佛光守护与一苇渡江的精力消耗降低" + percentText(v.cost) + "，调息降低" + percentText(v.cooldown) + "，调息最低" + v.minimum + "秒。";
-            case "em_mercy": return "鹤翔庄或游龙庄成功生效后，回复最大气血" + percentText(v.heal) + "。";
-            case "em_wrath": return "成功招架后获得6秒反震；下一次受击反弹所受伤害的" + percentText(v.reflect) + "，8秒冷却，反伤不超过自身攻击力" + percentText(v.cap) + "，并按对方防御结算。";
-            case "em_twin": return "灭剑与绝剑成功交替后，12秒内下一次技能伤害提高" + percentText(v.damage) + "。";
-            case "em_yitian": return "倚天剑诀或号令天下命中时，伤害提高" + percentText(v.damage) + "，忽视防御提高" + percentText(v.ignore) + "。";
-            case "em_nineyin": return "目标当前气血高于80%时，技能伤害提高" + percentText(v.damage) + "。";
-            case "gb_kanglong": return "施展降龙时，技能伤害提高" + percentText(v.damage) + "，忽视防御提高" + percentText(v.ignore) + "。";
-            case "gb_flying": return "十八掌连续命中叠加掌势，最多5层、持续12秒；每层使后续技能伤害提高" + percentText(v.damage) + "。";
-            case "gb_tail": return "绊字诀命中后获得12秒摆尾；下一次技能伤害提高" + percentText(v.damage) + "。";
-            case "gb_field": return "自身气血低于40%时，技能伤害提高" + percentText(v.damage) + "。";
-            case "gb_six": return "降龙或十八掌成功后获得12秒龙劲；下一次技能伤害提高" + percentText(v.damage) + "。";
-            case "xy_beiming": return "北冥绑定绝招成功施展后，吸取目标最大内力的" + percentText(v.drain) + "并转为自身内力；单次转化不超过自身最大内力" + percentText(v.cap) + "。";
-            case "xy_lingbo": return "成功闪避后获得10秒残影；下一次技能伤害提高" + percentText(v.damage) + "，命中提高" + percentText(v.hit) + "。";
-            case "xy_baihong": return "当前内力高于80%时，白虹掌力伤害提高" + percentText(v.damage) + "，并消耗最大内力" + percentText(v.cost) + "。";
-            case "xy_talisman": return "生死符命中后追加自身最大内力的" + percentText(v.extra) + "作为伤害，单次不超过本次已造成伤害" + percentText(v.cap) + "，并按目标防御结算，8秒冷却。";
-            case "xy_formless": return "无相、无我释放已化用的绝招时，精力消耗降低" + percentText(v.cost) + "，调息降低" + percentText(v.cooldown) + "，调息最低" + v.minimum + "秒。";
-            case "ss_shadow": return "无痕成功后，20秒内下一次伤害技能命中会封锁目标绝招" + secondsText(v.seal) + "；20秒冷却。";
-            case "ss_step": return "成功闪避后获得10秒残影；下一次技能伤害提高" + percentText(v.damage) + "，命中提高" + percentText(v.hit) + "。";
-            case "ss_puncture": return "目标当前气血高于80%时，技能伤害提高" + percentText(v.damage) + "，忽视防御提高" + percentText(v.ignore) + "。";
-            case "ss_debt": return "击杀目标后获得120秒血债；下一次技能伤害提高" + percentText(v.damage) + "。";
-            case "ss_asura": return "自身气血低于30%时，技能伤害提高" + percentText(v.damage) + "，忽视防御提高" + percentText(v.ignore) + "。";
-            case "sn_thunder": return "绑定雷法命中叠加雷贯，最多5层、持续12秒；每层忽视防御提高" + percentText(v.ignore) + "。";
-            case "sn_avatar": return "玄女法相成功后获得15秒护持，期间受到伤害降低" + percentText(v.reduction) + "。";
-            case "sn_charm": return "魅魂或极乐六性命中后获得12秒摄心；下一次技能伤害提高" + percentText(v.damage) + "。";
-            case "sn_purple": return "春雷暴殛或天雷系绑定绝招伤害提高" + percentText(v.damage) + "；每9秒追加一次攻击力的" + percentText(v.extra) + "作为雷伤，且不超过本次已造成伤害" + percentText(v.cap) + "，雷伤按目标防御结算。";
-            case "sn_guard": return "当前内力大于0时，将每次所受伤害的" + percentText(v.convert) + "转为等量内力消耗；最终减伤上限" + percentText(v.cap) + "。";
         }
         return "此真意当前没有可结算的数值效果。";
     }
@@ -522,9 +355,22 @@
         migrateJdLayout(me);
         ensureTrialState(me, false);
         var data = familyData(me);
-        var migrationStamp = "20261119a:" + (familyId(me) || "NONE");
+        var migrationStamp = "20261208a:" + (familyId(me) || "NONE");
         if (me.query_temp("zy_migrate_version", "") === migrationStamp) return;
         var migrationComplete = true;
+        // 2026-12-08 删除七派旧版真意：清掉这些门派的领悟、重数、次数、机关记录、启用状态和悟痕道具。
+        for (var ri = 0; ri < REMOVED_KEYS.length; ri++) {
+            var rk = REMOVED_KEYS[ri];
+            for (var rid = 1; rid <= 7; rid++) {
+                me.remove_temp(acquiredKey(rk, rid)); me.remove_temp(levelKey(rk, rid)); me.remove_temp(clearKey(rk, rid));
+                me.remove_temp(matKey(rk, rid)); me.remove_temp(dailyKey(rk, rid)); me.remove_temp(puzzleKey(rk, rid));
+                me.remove_temp("zy_pzhp_" + token(rk, rid)); me.remove_temp("zy_pzbonus_" + token(rk, rid)); me.remove_temp(stageKey(rk, rid));
+                removeAllMaterial(me, rk, rid);
+            }
+            me.remove_temp("zy_active_" + rk); me.remove_temp(sweepCountKey(rk)); me.remove_temp(replayKey(rk));
+            var ra = me.query_temp("zy_active", "");
+            if (ra && ra.indexOf(rk + "_") === 0) me.remove_temp("zy_active");
+        }
         // 兼容更新前已经判师、但旧真意字段仍残留的角色。
         for (var oldFamilyId in DATA) {
             var old = DATA[oldFamilyId];
@@ -621,7 +467,8 @@
     // 门派禁地总入口：任一门派弟子达到条件即可进入；各派禁地仍只接纳本门。
     function canEnterHub(me, notify) {
         var msg = "";
-        if (!familyData(me)) msg = "你无门无派，寻不到通往云湺山的路。";
+        if (!familyData(me)) msg = me && me.family && me.family.id !== "NONE" && FAMILY_TO_KEY[me.family.id]
+            ? "云湺山中暂无本门禁地，你寻不到通往那里的路。" : "你无门无派，寻不到通往云湺山的路。";
         else if (!realmReady(me)) msg = "你境界未到武帝，尚不足以承受禁地真意。";
         else if (!towerReady(me)) msg = "你尚未通过武道塔第一百层，禁地不会为你开启。";
         if (msg) { if (notify !== false && me) me.notify(msg); return false; }
@@ -729,7 +576,6 @@
 
     function currentAreaMatches(me, data) { return !!(me && me.environment && me.environment.parent && me.environment.parent.id === data.key); }
     function dailyCount(me, key, id) { return parseInt(me.query_temp(dailyKey(key, id), 0)) || 0; }
-    function addDaily(me, key, id, count) { return me.add_temp(dailyKey(key, id), count, UTIL.diff_time()); }
     // 真意试炼副本不应继承公共试场出口；完成确认由动作栏提供。
     function configureTrialRoom(room) {
         if (!room) return room;
@@ -820,16 +666,16 @@
         if (me.is_fighting()) return me.notify("你尚在战斗，不能另启试炼。"), false;
         ensureTrialState(me, !!me.query_temp("zy_trial_active", ""));
         if (me.query_temp("zy_trial_active", "")) return me.notify("你已有一项真意试炼尚未结束。"), false;
-        if (data.stages) {
+        if (!data.stages) return me.notify("没有这项试炼。"), false;
+        {
             if (stageCleared(me, data, intent.id)) return me.notify("你已闯过【" + intent.trial + "】。"), false;
             var prev = findTrial(data, intent.id - 1);
             if (prev && !stageCleared(me, data, prev.id)) return me.notify("须先闯过【" + prev.trial + "】。"), false;
-        } else if (getLevel(me, data.key, intent.id)) return me.notify("你已解锁【" + intent.name + "】，无法进入试炼。"), false;
+        }
         if (!puzzleSolved(me, data, intent.id)) {
             var pzRoom = typeof ROOM !== "undefined" && ROOM.Get(puzzleRoom(data, intent.id));
             return me.notify("【" + intent.trial + "】的试炼石门紧闭。你须先在【" + (pzRoom ? pzRoom.name : data.area) + "】中参透机关。"), false;
         }
-        if (!data.stages && dailyCount(me, data.key, intent.id) >= DAILY_LIMIT) return me.notify("这项试炼今日已达十次。"), false;
         var baseRoom = ROOM.Get(data.trialRoom);
         if (!baseRoom) return me.notify("试炼场暂不可用，请联系管理员。"), false;
         var owner = trialOwner(me, data.key);
@@ -871,7 +717,6 @@
             if (energySpent) restoreEnergy(me, energyBefore);
             return me.notify("试炼场暂时无法进入，精力未被消耗。"), false;
         }
-        if (!data.stages) me.notify("<hiy>你消耗" + ENERGY_COST + "点精力，开始【" + intent.trial + "】。今日完成次数" + dailyCount(me, data.key, intent.id) + "/" + DAILY_LIMIT + "。</hiy>");
         npc.do_kill(me); return true;
     }
 
@@ -919,51 +764,6 @@
     }
 
     function addXuanjing(me, count) { return me.add_obj("st/xuanjing", count) || null; }
-    function addMaterial(me, key, id, count) {
-        if (!me || !(count > 0)) return null;
-        // add_obj(path, count) 自身负责参数化克隆和堆叠；不要先创建一个无人持有的
-        // 临时对象再尝试第二次发放，否则第一次合并失败会遗留游离对象。
-        return me.add_obj(matPath(key, id), count) || null;
-    }
-    function matCount(me, key, id) { var obj = me.find_obj_bypath(matPath(key, id)); return obj ? (obj.count || 1) : 0; }
-    function rollbackReward(me, granted) {
-        if (!granted || !granted.items || !me.remove_obj) return;
-        for (var i = granted.items.length - 1; i >= 0; i--) {
-            var entry = granted.items[i];
-            if (entry.obj && entry.count > 0) me.remove_obj(entry.obj, entry.count);
-        }
-    }
-    function reward(me, data, intent, count, isSweep) {
-        var xj = 0, mat = 0, bonus = 0;
-        for (var i = 0; i < count; i++) {
-            xj += (isSweep ? 12 : 18) + me.random(isSweep ? 7 : 9);
-            mat += (isSweep ? 1 : 2) + (me.random(100) < 25 ? 1 : 0);
-            if (me.random(100) < 20) bonus++;
-        }
-        var granted = { xj: xj, mat: mat, bonus: 0, bonusName: "", items: [] };
-        var material = addMaterial(me, data.key, intent.id, mat);
-        if (!material) return null;
-        granted.items.push({ obj: material, count: mat });
-        if (bonus > 0) {
-            var unlockedSafe = [];
-            for (var sj = 0; sj < data.list.length; sj++) if (getLevel(me, data.key, data.list[sj].id)) unlockedSafe.push(data.list[sj]);
-            if (unlockedSafe.length) {
-                var safeBonus = unlockedSafe[me.random(unlockedSafe.length)];
-                var bonusMaterial = addMaterial(me, data.key, safeBonus.id, bonus);
-                if (!bonusMaterial) { rollbackReward(me, granted); return null; }
-                granted.items.push({ obj: bonusMaterial, count: bonus });
-                granted.bonus = bonus; granted.bonusName = safeBonus.name;
-            }
-        }
-        var xuanjing = addXuanjing(me, xj);
-        if (!xuanjing) { rollbackReward(me, granted); return null; }
-        granted.items.push({ obj: xuanjing, count: xj });
-        return granted;
-    }
-    function announceReward(me, intent, granted) {
-        var safeBonusName = granted.bonus > 0 ? "，另得" + granted.bonusName + "悟痕×" + granted.bonus : "";
-        me.notify("<hig>获得玄晶×" + granted.xj + "、" + intent.name + "悟痕×" + granted.mat + safeBonusName + "。</hig>");
-    }
     function completeTrial(me, key, id) {
         var data = findDataByKey(key), intent = findTrial(data, id);
         if (!me || !data || !intent || familyId(me) !== KEY_TO_FAMILY[key]) return false;
@@ -999,20 +799,7 @@
             returnFromTrial(me, key);   // 完成即离场，不再要求点击「完成副本」
             return true;
         }
-        addDaily(me, key, intent.id, 1);
-        if (!getLevel(me, key, intent.id)) {
-            me.set_temp(acquiredKey(key, intent.id), 1); me.set_temp(levelKey(key, intent.id), 1); me.set_temp(clearKey(key, intent.id), 1);
-            me.notify("<him>试炼石壁上道韵流转，你领悟了【" + intent.name + "】！</him>");
-            var pzBonus = parseInt(me.query_temp("zy_pzbonus_" + trialToken, 0)) || 0;
-            if (pzBonus > 0) {
-                me.remove_temp("zy_pzbonus_" + trialToken);
-                if (addMaterial(me, key, intent.id, pzBonus)) me.notify("<hig>你在机关中所做的抉择得到回应：另得" + intent.name + "悟痕×" + pzBonus + "。</hig>");
-            }
-        }
-        me.notify("<hig>你已完成试炼。今日完成次数" + dailyCount(me, key, intent.id) + "/" + DAILY_LIMIT + "。</hig>");
-        if (me.end_fight) me.end_fight();
-        returnFromTrial(me, key);   // 完成即离场，不再要求点击「完成副本」
-        return true;
+        return false;   // 旧版（无关卡）真意已删除
     }
     function failTrial(me, reason) {
         if (!me) return;
@@ -1110,27 +897,9 @@
         return me.notify("真意试炼尚未完成。"), false;
     }
     function sweep(me, id, count) {
-        var data = familyData(me), intent = findIntent(data, id);
-        if (data && data.stages) return sweepStages(me, data, count);
-        if (!data || !intent) return me.notify("没有这项试炼。"), false;
-        if (!canEnterArea(me, data.key)) return false;
-        if (!currentAreaMatches(me, data)) return me.notify("你须身在【" + data.area + "】中方可扫荡。"), false;
-        if (me.is_fighting()) return me.notify("战斗中不能扫荡试炼。"), false;
-        if (!me.query_temp(clearKey(data.key, intent.id), 0)) return me.notify("亲自完成一次试炼后方可扫荡。"), false;
-        var remain = DAILY_LIMIT - dailyCount(me, data.key, intent.id);
-        if (remain <= 0) return me.notify("这项试炼今日已达十次。"), false;
-        count = Math.max(1, Math.min(parseInt(count) || 1, remain));
-        var energy = ENERGY_COST * count;
-        if (me.query_jingli && me.query_jingli() < energy) return me.notify("扫荡" + count + "次需要" + energy + "点精力。"), false;
-        var granted = reward(me, data, intent, count, true);
-        if (!granted) return me.notify("<hir>奖励道具生成失败，本次未消耗精力和次数，请稍后重试。</hir>"), false;
-        if (!me.expend_jingli(energy)) {
-            rollbackReward(me, granted);
-            return me.notify("精力状态已经变化，本次扫荡未生效。"), false;
-        }
-        addDaily(me, data.key, intent.id, count);
-        me.notify("<hiy>你在" + data.area + "中重温【" + intent.trial + "】" + count + "次。</hiy>");
-        announceReward(me, intent, granted); return true;
+        var data = familyData(me);
+        if (!data || !data.stages) return me.notify("没有这项试炼。"), false;
+        return sweepStages(me, data, count);
     }
 
     // 首次通关奖励（如独孤剑诀残页 ×200）：领过即记 zy_frw_<key>。更新前就已通关的老角色没有此标记，可在独孤求败处补领。
@@ -1186,46 +955,6 @@
         });
         return true;
     }
-    function xuanjingCount(me) { var obj = me.find_obj_bypath("st/xuanjing"); return obj ? (obj.count || 1) : 0; }
-    function requestUpgrade(me, id) {
-        if (me.is_fighting()) return me.notify("战斗中不可参悟升级。"), false;
-        var data = familyData(me), intent = findIntent(data, id);
-        if (!data || !intent) return me.notify("没有这道真意。"), false;
-        var lv = getLevel(me, data.key, intent.id);
-        if (!lv) return me.notify("你尚未领悟这道真意。"), false;
-        if (intent.effect === "sl_vajra" || data.no_level) return me.notify("【" + intent.name + "】是纯机制真意，无需也不能升级。"), false;
-        if (lv >= MAX_LEVEL) return me.notify("这道真意已臻圆满。"), false;
-        var next = lv + 1, xj = UPGRADE_XJ[next], mat = UPGRADE_MAT[next];
-        var nowGrade = gradeForLevel(lv), nextGrade = gradeForLevel(next);
-        me.notify("【" + colorIntentName(intent, nowGrade) + "】第" + lv + "重将提升为【" + colorIntentName(intent, nextGrade) + "】第" + next + "重。");
-        me.notify("当前效果：" + describeIntent(data, intent, lv));
-        me.notify("<hig>升级后：" + describeIntent(data, intent, next) + "</hig>");
-        me.notify("消耗玄晶×" + xj + "（持有" + xuanjingCount(me) + "）、" + intent.name + "悟痕×" + mat + "（持有" + matCount(me, data.key, intent.id) + "）。");
-        me.send_commands("zhenyi upgrade_confirm " + intent.id + " " + lv, "确认升级", "zhenyi upgrade_cancel", "取消");
-        return true;
-    }
-    function confirmUpgrade(me, id, expectedLevel) {
-        if (me.is_fighting()) return me.notify("战斗中不可参悟升级。"), false;
-        var data = familyData(me), intent = findIntent(data, id);
-        if (!data || !intent) return me.notify("没有这道真意。"), false;
-        var lv = getLevel(me, data.key, intent.id);
-        if (!lv || lv !== parseInt(expectedLevel)) return me.notify("真意状态已经变化，请重新点击升级。"), false;
-        if (intent.effect === "sl_vajra" || data.no_level || lv >= MAX_LEVEL) return me.notify("这道真意不能继续升级。"), false;
-        var next = lv + 1, xj = UPGRADE_XJ[next], mat = UPGRADE_MAT[next];
-        if (xuanjingCount(me) < xj) return me.notify("玄晶不足，需要" + xj + "枚。"), false;
-        if (matCount(me, data.key, intent.id) < mat) return me.notify(intent.name + "悟痕不足，需要" + mat + "枚。"), false;
-        var obj = me.find_obj_bypath("st/xuanjing");
-        if (!obj || !me.remove_obj(obj, xj)) return me.notify("玄晶扣除失败。"), false;
-        var material = me.find_obj_bypath(matPath(data.key, intent.id));
-        if (!material || !me.remove_obj(material, mat)) {
-            me.add_obj("st/xuanjing", xj);
-            return me.notify("悟痕扣除失败，玄晶已返还。"), false;
-        }
-        me.set_temp(levelKey(data.key, intent.id), next);
-        me.notify("<him>【" + colorIntentName(intent, gradeForLevel(next)) + "】提升至第" + next + "重。</him>");
-        if (WORLD.COMMANDS.zhenyi) WORLD.COMMANDS.zhenyi.send_panel(me);
-        return true;
-    }
     function serialize(me) {
         var data = familyData(me);
         if (!data || !canUnlock(me, data)) return null;
@@ -1237,7 +966,7 @@
             var grade = gradeForLevel(lv);
             list.push({ id: item.id, name: item.name, mech: item.mech, desc: describeIntent(data, item, lv), trial: item.trial,
                 acquired: lv > 0, active: active === token(data.key, item.id), level: lv, grade: grade,
-                mechanic_only: item.effect === "sl_vajra" || !!data.no_level, no_level: !!data.no_level, preview_level: lv || 1,
+                mechanic_only: !!data.no_level, no_level: !!data.no_level, preview_level: lv || 1,
                 daily: dailyCount(me, data.key, item.id), daily_limit: DAILY_LIMIT,
                 cleared: !!me.query_temp(clearKey(data.key, item.id), 0) });
         }
@@ -1289,174 +1018,37 @@
         var minimum = (active.values.minimum || 4) * 1000;
         return pct ? Math.max(minimum, Math.floor(value * (100 - pct) / 100)) : value;
     }
+    // 旧版真意的绝招效果已随七派旧真意一起删除；现存真意不绑定绝招，这里只清理绝招上下文。
     function endPfm(me, target, pfm, skill, success) {
-        var active = getActive(me);
-        try {
-            if (!success || !pfmMatches(active, pfm && pfm.id, skill)) return false;
-            var effect = active.intent.effect, v = active.values;
-            var hit = !!me._zy_pfm_hit;
-            if (!hit && target && me._zy_pfm_target === target && typeof me._zy_pfm_target_hp === "number")
-                hit = target.hp < me._zy_pfm_target_hp;
-            // 北冥两式是恢复/增益招式，本身不攻击目标；其真意按成功施展结算。
-            if (effect === "xy_beiming") hit = true;
-            // 魅魂在容貌高于目标时不走攻击公式，但属于原技能明示的条件必然命中。
-            if (effect === "sn_charm" && target && me.per > target.per) hit = true;
-            var needsHit = effect === "zw_stick" || effect === "sl_roar" || effect === "sl_prajna" ||
-                effect === "gb_tail" || effect === "xy_beiming" || effect === "sn_charm";
-            if (needsHit && !hit) return false;
-            if (effect === "jz_wood") { me.do_recover(Math.floor(me.max_hp * v.heal / 100)); me.set_temp("zy_wood_guard", 1, 8000); }
-            else if (effect === "em_mercy") me.do_recover(Math.floor(me.max_hp * v.heal / 100));
-            else if (effect === "xy_beiming" && target) { var drain = Math.min(Math.floor(target.max_mp * v.drain / 100), Math.floor(me.max_mp * v.cap / 100)); if (drain > 0) { target.add_mp(-drain); me.add_mp(drain); } }
-            else if (effect === "sl_roar" && target) addControl(target, "zy_roar", "狮吼震慑", v.busy * 1000, 12000);
-            else if (effect === "sl_prajna" && target) target.set_temp("sealed_pfm", 1, v.seal * 1000);
-            else if (effect === "zw_stick" && target) addControl(target, "zy_stick", "太极粘劲", v.busy * 1000, 10000);
-            else if (effect === "gb_tail") me.set_temp("zy_tail", 1, 12000);
-            else if (effect === "gb_six") me.set_temp("zy_six", 1, 12000);
-            else if (effect === "em_twin") { var last = me.query_temp("zy_twin_last", ""); if (last && last !== pfm.id) me.set_temp("zy_twin", 1, 12000); me.set_temp("zy_twin_last", pfm.id, 20000); }
-            else if (effect === "ss_shadow" && !me.query_temp("zy_shadow_cd")) { me.set_temp("zy_shadow_ready", 1, 20000); me.set_temp("zy_shadow_cd", 1, 20000); }
-            else if (effect === "sn_charm") me.set_temp("zy_charm", 1, 12000);
-            else if (effect === "sn_avatar") me.set_temp("zy_avatar", 1, 15000);
-            return true;
-        } finally {
-            delete me._zy_pfm_hit;
-            delete me._zy_pfm_target;
-            delete me._zy_pfm_target_hp;
-            clearPfmContext(me, pfm && pfm.id);
-        }
-    }
-    function addControl(target, id, name, duration, cooldown) {
-        if (!target || target.query_temp(id + "_cd")) return;
-        // is_busy is a runtime status flag, not a combat property.  The
-        // status engine reads it from the top-level buff object; putting it in
-        // prop only changes a queryable number and never blocks actions.
-        target.set_temp(id + "_cd", 1, cooldown);
-        var applied = target.add_status({ id: id, name: name, duration: duration, downside: true, is_busy: duration });
-        if (applied === false) target.remove_temp(id + "_cd");
+        delete me._zy_pfm_hit;
+        delete me._zy_pfm_target;
+        delete me._zy_pfm_target_hp;
+        clearPfmContext(me, pfm && pfm.id);
+        return false;
     }
 
-    function addIgnore(par, value) {
-        par.diff_fy = Math.min(100, (par.diff_fy || 0) + value);
-    }
-    function modifyAttack(me, target, par, sh, skill) {
-        var active = getActive(me);
-        if (!active || !allowedSkill(skill, me)) return sh;
-        var e = active.intent.effect, v = active.values, bonus = 0, inPfm = pfmContextMatches(me, active);
-        if ((e === "jz_edge" || e === "em_yitian" || e === "gb_kanglong") && inPfm) bonus += v.damage / 100;
-        if ((e === "jz_edge" || e === "em_yitian" || e === "gb_kanglong") && inPfm) {
-            addIgnore(par, v.ignore);
-        }
-        if (e === "jz_counter" && me.query_temp("zy_counter")) { bonus += v.damage / 100; me.remove_temp("zy_counter"); }
-        else if (e === "jz_heavy" && target.max_hp && target.hp / target.max_hp > 0.7) bonus += v.damage / 100;
-        else if (e === "jz_formless" && inPfm && !me.query_temp("zy_formless_cd")) { bonus += v.damage / 100; me.set_temp("zy_formless_cd", 1, 10000); }
-        else if (e === "zw_borrow" && me.query_temp("zy_borrow", 0) >= 2) { bonus += v.damage / 100; me.remove_temp("zy_borrow"); }
-        else if (e === "gb_field" && me.max_hp && me.hp / me.max_hp < 0.4) bonus += v.damage / 100;
-        else if (e === "gb_flying" && inPfm) { var st = Math.min(5, parseInt(me.query_temp("zy_flying", 0)) || 0); bonus += st * v.damage / 100; }
-        else if (e === "gb_tail" && me.query_temp("zy_tail")) { bonus += v.damage / 100; me.remove_temp("zy_tail"); }
-        else if (e === "gb_six" && me.query_temp("zy_six")) { bonus += v.damage / 100; me.remove_temp("zy_six"); }
-        else if (e === "em_twin" && me.query_temp("zy_twin")) { bonus += v.damage / 100; me.remove_temp("zy_twin"); }
-        else if (e === "em_nineyin" && target.max_hp && target.hp / target.max_hp > 0.8) bonus += v.damage / 100;
-        else if ((e === "xy_lingbo" || e === "ss_step") && (par._zy_lingbo_ready || me.query_temp("zy_lingbo"))) {
-            bonus += v.damage / 100;
-            if (!par._zy_hit_prepared) {
-                par.mz = (par.mz || me.mz) * (1 + v.hit / 100);
-                me.remove_temp("zy_lingbo");
-            }
-            delete par._zy_lingbo_ready;
-            delete par._zy_hit_prepared;
-            if (par._zy_base_mz !== undefined) { par.mz = par._zy_base_mz; delete par._zy_base_mz; }
-        }
-        else if (e === "xy_baihong" && inPfm && me.max_mp && me.mp / me.max_mp > 0.8) { bonus += v.damage / 100; me.add_mp(-Math.floor(me.max_mp * v.cost / 100)); }
-        else if (e === "ss_puncture" && target.max_hp && target.hp / target.max_hp > 0.8) { bonus += v.damage / 100; addIgnore(par, v.ignore); }
-        else if (e === "ss_debt" && me.query_temp("zy_debt")) { bonus += v.damage / 100; me.remove_temp("zy_debt"); }
-        else if (e === "ss_asura" && me.max_hp && me.hp / me.max_hp < 0.3) { bonus += v.damage / 100; addIgnore(par, v.ignore); }
-        else if (e === "sn_charm" && me.query_temp("zy_charm")) { bonus += v.damage / 100; me.remove_temp("zy_charm"); }
-        else if (e === "sn_thunder" && inPfm) { var th = Math.min(5, parseInt(me.query_temp("zy_thunder", 0)) || 0); addIgnore(par, th * v.ignore); }
-        else if (e === "sn_purple" && inPfm) bonus += v.damage / 100;
-        return sh * (1 + bonus);
-    }
-    function prepareAttack(me, target, par, skill) {
-        if (par._zy_base_mz !== undefined) {
-            par.mz = par._zy_base_mz;
-            delete par._zy_base_mz;
-            delete par._zy_lingbo_ready;
-            delete par._zy_hit_prepared;
-        }
-        var active = getActive(me);
-        if (!active || !allowedSkill(skill, me)) return;
-        var e = active.intent.effect, v = active.values;
-        if ((e === "xy_lingbo" || e === "ss_step") && me.query_temp("zy_lingbo")) {
-            // Hit/evasion is decided before damage hooks.  Consume the
-            // one-shot marker at attempt time and leave a per-attack marker so
-            // the damage hook can add its separate damage component.
-            par._zy_base_mz = par.mz;
-            par.mz = (par.mz || me.mz) * (1 + v.hit / 100);
-            par._zy_lingbo_ready = true;
-            par._zy_hit_prepared = true;
-            me.remove_temp("zy_lingbo");
-        }
-    }
+    function modifyAttack(me, target, par, sh, skill) { return sh; }
+    function prepareAttack(me, target, par, skill) {}
     function afterAttack(me, target, par, dealt, skill) {
         // 试炼化身需要感知玩家的每次命中（区分绝招/普攻），用于护体、破绽等考题。
         if (target && target.is_zhenyi_trial && target.trial_on_hit && dealt > 0)
             target.trial_on_hit(me, !!(me && me._zy_casting));
-        var active = getActive(me);
-        if (!active || !allowedSkill(skill, me) || !(dealt > 0)) return;
-        var e = active.intent.effect, v = active.values, inPfm = pfmContextMatches(me, active);
-        if (inPfm) me._zy_pfm_hit = true;
-        if (e === "gb_flying" && inPfm) me.set_temp("zy_flying", Math.min(5, (parseInt(me.query_temp("zy_flying", 0)) || 0) + 1), 12000);
-        else if (e === "sn_thunder" && inPfm) me.set_temp("zy_thunder", Math.min(5, (parseInt(me.query_temp("zy_thunder", 0)) || 0) + 1), 12000);
-        if (e === "ss_shadow" && me.query_temp("zy_shadow_ready")) {
-            me.remove_temp("zy_shadow_ready"); target.set_temp("sealed_pfm", 1, v.seal * 1000);
-        }
-        if (e === "xy_talisman" && inPfm && !target.query_temp("zy_talisman_cd")) {
-            target.set_temp("zy_talisman_cd", 1, 8000); var extra = Math.min(Math.floor(me.max_mp * v.extra / 100), Math.floor(dealt * v.cap / 100)); if (extra > 0) target.damage(extra, me, 0);
-        } else if (e === "sn_purple" && inPfm && !target.query_temp("zy_purple_cd")) {
-            target.set_temp("zy_purple_cd", 1, 9000); var burn = Math.min(Math.floor(me.gj * v.extra / 100), Math.floor(dealt * v.cap / 100)); if (burn > 0) target.damage(burn, me, 0);
-        }
     }
-    // 由 pfm.js 与 auto_combat.js 在绝招成功后调用；目前没有真意使用（原重剑·崩岳的内伤已随华山改版移除）。
     function onUsePfm(caster) {}
-    function onParry(me) {
-        var active = getActive(me); if (!active) return;
-        if (active.intent.effect === "jz_counter") me.set_temp("zy_counter", 1, 10000);
-        else if (active.intent.effect === "zw_borrow") me.set_temp("zy_borrow", Math.min(2, me.query_temp("zy_borrow", 0) + 1), 12000);
-        else if (active.intent.effect === "em_wrath" && !me.query_temp("zy_wrath_cd")) me.set_temp("zy_wrath_ready", 1, 6000);
-    }
-    function onDodge(me) { var active = getActive(me); if (active && (active.intent.effect === "xy_lingbo" || active.intent.effect === "ss_step")) me.set_temp("zy_lingbo", 1, 10000); }
+    function onParry(me) {}
+    function onDodge(me) {}
     function modifyDamage(me, from, sh) {
         if (!(sh > 0)) return sh;
-        // 试炼化身的机制（护体、破绽等）在真意结算前处理。
+        // 试炼化身的机制（护体、破绽等）。
         if (me && me.is_zhenyi_trial && me.trial_on_damage) sh = me.trial_on_damage(from, sh);
-        var active = getActive(me);
-        if (!active || !(sh > 0)) return Math.max(0, sh);
-        var e = active.intent.effect, v = active.values, reduction = 0;
-        if (e === "jz_wood" && me.query_temp("zy_wood_guard")) reduction = v.reduction / 100;
-        else if (e === "zw_yield" && !me.query_temp("zy_yield_cd")) { reduction = v.reduction / 100; me.set_temp("zy_yield_cd", 1, 8000); }
-        else if (e === "zw_circle" && me.max_hp) reduction = Math.min(v.cap / 100, Math.max(0, (1 - me.hp / me.max_hp) * v.factor / 100));
-        else if (e === "sl_arhat" && me.enemy && me.enemy.length > 1) reduction = Math.min(v.cap / 100, (v.reduction + (me.enemy.length - 2) * v.per_enemy) / 100);
-        else if (e === "sn_avatar" && me.query_temp("zy_avatar")) reduction = v.reduction / 100;
-        else if (e === "sn_guard" && me.mp > 0) { var convert = Math.min(sh * v.convert / 100, sh * v.cap / 100, me.mp); me.add_mp(-Math.floor(convert)); sh -= convert; }
-        sh *= (1 - reduction);
-        if (e === "sl_vajra" && sh >= me.hp && me.hp > 1 && !me.query_temp("zy_vajra_cd")) { sh = me.hp - 1; me.set_temp("zy_vajra_cd", 1, 600000); me.notify("<hiy>金刚不坏真意护住你最后一线生机！</hiy>"); }
-        // clear_downside(type) 按 downside === type 匹配，不传参数时什么都不会清除。
-        else if (e === "zw_wuji" && me.max_hp && (me.hp - sh) / me.max_hp < 0.18 && !me.query_temp("zy_wuji_cd")) { me.set_temp("zy_wuji_cd", 1, 600000); me.do_recover(Math.floor(me.max_hp * v.heal / 100)); me.clear_downside && me.clear_downside(true); }
-        if (e === "em_wrath" && me.query_temp("zy_wrath_ready") && from && from.hp > 0 && !me._zy_reflecting) {
-            me.remove_temp("zy_wrath_ready"); me.set_temp("zy_wrath_cd", 1, 8000);
-            var reflect = Math.min(Math.floor(sh * v.reflect / 100), Math.floor(me.gj * v.cap / 100));
-            if (reflect > 0) {
-                me._zy_reflecting = true;
-                try { from.damage(reflect, me, 0); } finally { me._zy_reflecting = false; }
-            }
-        }
         return Math.max(0, sh);
     }
-    // 无剑·无招：启用期间，需要剑的绝招不再要求手中持剑（任何兵器或空手均可）。其他兵器的绝招不受影响。
     function weaponFree(me, need) {
         if (need !== "sword" || !me) return false;
         var active = getActive(me);
         return !!(active && active.intent.effect === "jz_swordless");
     }
-    function onKill(me) { var active = getActive(me); if (active && active.intent.effect === "ss_debt") me.set_temp("zy_debt", 1, 120000); }
+    function onKill(me) {}
     function onCombatEnd(me) {
         clearCombatState(me); me.remove_temp("zy_flying"); me.remove_temp("zy_thunder");
         // 护体与各类运行时标记随战斗结束清理（旧版无剑之境的标记一并清掉）。
@@ -1476,8 +1068,7 @@
         set_active: setActive, forget_family: forgetFamily, serialize: serialize, start_trial: startTrial, ensure_trial_state: ensureTrialState,
         complete_trial: completeTrial, fail_trial: failTrial, finish_trial_action: finishTrialAction,
         confirm_trial: confirmTrial, cancel_trial: cancelTrial, quit_trial: quitTrial, prevent_death: preventDeath,
-        configure_trial_room: configureTrialRoom, rehydrate_trial_room: rehydrateTrialRoom, add_material: addMaterial, sweep: sweep,
-        request_upgrade: requestUpgrade, confirm_upgrade: confirmUpgrade,
+        configure_trial_room: configureTrialRoom, rehydrate_trial_room: rehydrateTrialRoom, sweep: sweep,
         begin_pfm: beginPfm, pfm_cost: pfmCost, pfm_cooldown: pfmCooldown, end_pfm: endPfm,
         prepare_attack: prepareAttack, modify_attack: modifyAttack, after_attack: afterAttack, on_parry: onParry, on_dodge: onDodge,
         modify_damage: modifyDamage, on_kill: onKill, on_combat_end: onCombatEnd, is_allowed_skill: allowedSkill,

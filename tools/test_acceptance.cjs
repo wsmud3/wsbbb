@@ -138,13 +138,13 @@ async function run() {
   result('R05-interleaved-clear', 'All mixed stacks restore base 100', c2.mz, Math.abs(c2.mz - 100) < 1e-9);
 
   const zc = sandbox({ WORLD: { COMMANDS: {} } }); vm.runInNewContext(read('world/zhenyi.js'), zc);
+  // 七派旧版真意已删除（2026-12-08）：残留的旧真意启用记录不得再带来任何攻击加成。
   const zp = fakePlayer(); zp.family = { id: 'XIAOYAO' }; zp.mz = 100;
-  const familyKey = zc.WORLD.ZHENYI.DATA.XIAOYAO.key;
-  Object.assign(zp.temp, { wd100: 1, zy_migrate_version: '20260823b:XIAOYAO', zy_active: familyKey + '_2', ['zy_level_' + familyKey + '_2']: 1, ['zy_' + familyKey + '_2']: 1, zy_lingbo: 1 });
+  Object.assign(zp.temp, { wd100: 1, zy_migrate_version: '20260823b:XIAOYAO', zy_active: 'lhfd_2', zy_level_lhfd_2: 1, zy_lhfd_2: 1, zy_lingbo: 1 });
   const skill = { grade: 3, family: zp.family };
   const par = {}, shots = [];
   for (let i = 0; i < 2; i++) { zc.WORLD.ZHENYI.prepare_attack(zp, {}, par, skill); shots.push(zc.WORLD.ZHENYI.modify_attack(zp, {}, par, 100, skill)); }
-  result('R06-zhenyi-attack-context', 'Second attack using reused params has no one-shot bonus', shots, shots[0] > 100 && shots[1] === 100);
+  result('R06-zhenyi-attack-context', 'Removed legacy intents give no attack bonus', shots, shots[0] === 100 && shots[1] === 100 && !zc.WORLD.ZHENYI.DATA.XIAOYAO);
 
   const disk = {}, roleDisk = {}, sws = loadSws(disk), p = fakePlayer(roleDisk); p.temp.sws_layer = 10;
   sws.sws_on_npc_die({ destroy() {} }, p);
@@ -192,18 +192,6 @@ async function run() {
   }
   const fa = fighter(), fb = fighter(); fa.damage(100, fb, 0);
   result('PASS-basic-double-reflect', 'Direct damage 100; reflection 20; no recursive reflection', [fa.hp, fb.hp], fa.hp === 900 && fb.hp === 980);
-
-  const statusContext = sandbox({ CHARACTER: function () {}, clearTimeout() {}, require: () => ({}) });
-  vm.runInNewContext(read('os/char/chara_skill.js'), statusContext);
-  vm.runInNewContext(part('world/zhenyi.js', 'function addControl(', 'function modifyAttack('), statusContext);
-  const controlled = Object.assign(new statusContext.CHARACTER(), fakePlayer(), {
-    hp: 100, query_prop() { return 0; }, call_out() { return 0; }, status_changed() {}
-  });
-  statusContext.addControl(controlled, 'offline_busy', 'busy', 1000, 10000);
-  result('PASS-zhenyi-busy-flag', 'Runtime busy flag actually set', controlled.is_busy, controlled.is_busy === 1000);
-  controlled.ig_control = 1;
-  statusContext.addControl(controlled, 'offline_immune', 'busy', 1000, 10000);
-  result('PASS-zhenyi-immune-cooldown', 'Immune target does not consume additional-control cooldown', controlled.query_temp('offline_immune_cd', 0), !controlled.query_temp('offline_immune_cd'));
 
   const requestSource = part('src/utils/util.js', 'export async function Request(', 'export function ToDate(').replace('export ', '');
   const rc = sandbox({ AbortController, setTimeout, clearTimeout,

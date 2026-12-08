@@ -61,8 +61,6 @@ for (const it of HS.list) {
         if (l1[k] > 0 && l10[k] !== l1[k]) assert.ok(l10[k] / l1[k] <= 2.5, `${it.effect}.${k} 十重/一重 = ${l10[k] / l1[k]}，超过 2.5 倍`);
     }
 }
-// 旧门派公式保持不变（武当借力十重 49%）
-assert.strictEqual(Z.values_for(Z.DATA.WUDANG, Z.DATA.WUDANG.list[0], 10).damage, 49, "非 v2 门派数值不得变化");
 
 // ---------- 6. 无剑·无招：不拘兵器施展剑法绝招 ----------
 {
@@ -204,7 +202,7 @@ assert.strictEqual(Z.values_for(Z.DATA.WUDANG, Z.DATA.WUDANG.list[0], 10).damage
     assert.ok(me.messages.some(m => m.includes("灭烛见真火，忘剑得神兵")), "领悟时带典故");
     me.is_fighting = () => false;
     assert.strictEqual(Z.sweep(me, 5, 1), false, "五关只需闯过一次，不能扫荡");
-    assert.strictEqual(Z.request_upgrade(me, 5), false, "不分重数，不能升级");
+    assert.strictEqual(Z.request_upgrade, undefined, "不分重数，没有升级");
     me.temp.zy_active = "jz_5";
     const panel = Z.serialize(me);
     assert.ok(panel.list.length === 1 && panel.list[0].mechanic_only && panel.list[0].no_level && panel.list[0].acquired, "面板只有一道纯机制真意");
@@ -353,9 +351,6 @@ assert.strictEqual(Z.values_for(Z.DATA.WUDANG, Z.DATA.WUDANG.list[0], 10).damage
         } finally { Z.fail_trial = f0; Z.complete_trial = c0; }
     }
 
-    // 非 v2 门派化身行为不变
-    timers = []; me = actor(); me.family = { id: "WUDANG" }; n = npc(); n.init_trial(me, Z.DATA.WUDANG, Z.DATA.WUDANG.list[0]);
-    assert.ok(!n.v2 && n.mapped.some(r => r[0] === "jiuyinshengong"), "旧门派仍用原化身");
 }
 
 // ---------- 9. GM 旁路 ----------
@@ -368,7 +363,7 @@ assert.strictEqual(Z.values_for(Z.DATA.WUDANG, Z.DATA.WUDANG.list[0], 10).damage
     assert.ok(Z.get_active(low), "GM 开启旁路后视为满足条件");
 }
 
-console.log("华山 v2 通过：数值框架（十重≤2.5倍一重）、无剑不拘兵器、剑冢五关（机关 + 化身）、化身考题机制、GM 测试旁路均正常；旧门派数值与化身未变。");
+console.log("华山 v2 通过：数值框架（十重≤2.5倍一重）、无剑不拘兵器、剑冢五关（机关 + 化身）、化身考题机制、GM 测试旁路均正常。");
 
 // ---------- 九阳护体持续时间上限 ----------
 {

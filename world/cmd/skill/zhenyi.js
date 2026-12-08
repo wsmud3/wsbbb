@@ -18,9 +18,6 @@ this.enter = function (me, arg) {
     else if (action === "trial_quit") return WORLD.ZHENYI.quit_trial(me);
     // 兼容旧客户端缓存的“退出副本”命令：改按完成副本确认流程处理，不再直接判失败。
     else if (action === "trial_exit") return WORLD.ZHENYI.finish_trial_action(me);
-    else if (action === "upgrade") return WORLD.ZHENYI.request_upgrade(me, parts[1]);
-    else if (action === "upgrade_confirm") return WORLD.ZHENYI.confirm_upgrade(me, parts[1], parts[2]);
-    else if (action === "upgrade_cancel") return me.notify("已取消真意升级。");
     else if (action === "puzzle") return WORLD.ZHENYI.puzzle_command(me, parts.slice(1).join(" "));
     else if (action === "replay") return WORLD.ZHENYI.start_replay(me, parts[1]);
     // NPC动作会把NPC id作为参数传进来；未知参数与空参数都只打开面板。
