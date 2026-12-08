@@ -283,6 +283,15 @@ FAMILY.prototype.create_event = function (rm) {
 FAMILY.prototype.get_room = function (rm) {
     return rm.query_copy(this.id);
 }
+// 战场里随机一个房间。门派区域里有些房间不在门派地图中（如华山绝顶是落雁峰临时生成的），不会复制进战场，要跳过
+FAMILY.prototype.random_battle_room = function () {
+    var list = [];
+    for (var i = 0; i < this.area.rooms.length; i++) {
+        var copy = this.get_room(this.area.rooms[i]);
+        if (copy) list.push(copy);
+    }
+    return list.random();
+}
 FAMILY.prototype.create_guards = function () {
     if (!this.boss_guard) return;
 
@@ -294,7 +303,7 @@ FAMILY.prototype.create_guards = function () {
     npc.init_from(this, 4);
     npc.name = this.boss.name;
     npc.desc = this.boss.desc;
-    npc.title = "<HIZ>" + (NPC.GET("pub/menpai")._stripColor(this.boss.title)) + "</HIZ>";
+    npc.title = "<hio>" + (NPC.GET("pub/menpai")._stripColor(this.boss.title)) + "</hio>";   // 橙色，与品级 5 一致
     npc.age = this.boss.age;
     npc.gender = this.boss.gender;
     if (this.boss_skills2) {
@@ -333,7 +342,7 @@ FAMILY.prototype.create_guards = function () {
         npc.init_from(this, 3);
         npc.grade = 4;
         npc._is_battle_elite = true;
-        var rm = this.get_room(this.area.rooms.random());
+        var rm = this.random_battle_room();
         this.npcs.push(npc);
         this.non_respawn_npcs.push(npc);
         rm.item_changed(npc, true);
@@ -371,7 +380,7 @@ FAMILY.prototype.create_npcs = function () {
     for (var i = grade1; i < maxGrade1; i++) {
         var npc = this.create_npc(0);
         npc.grade = 1;
-        var rm = this.get_room(this.area.rooms.random());
+        var rm = this.random_battle_room();
         this.npcs.push(npc);
         rm.item_changed(npc, true);
     }
@@ -379,7 +388,7 @@ FAMILY.prototype.create_npcs = function () {
     for (var i = grade2; i < maxGrade2; i++) {
         var npc = this.create_npc(1);
         npc.grade = 2;
-        var rm = this.get_room(this.area.rooms.random());
+        var rm = this.random_battle_room();
         this.npcs.push(npc);
         rm.item_changed(npc, true);
     }
@@ -387,7 +396,7 @@ FAMILY.prototype.create_npcs = function () {
     for (var i = grade3; i < maxGrade3; i++) {
         var npc = this.create_npc(2);
         npc.grade = 3;
-        var rm = this.get_room(this.area.rooms.random());
+        var rm = this.random_battle_room();
         this.npcs.push(npc);
         rm.item_changed(npc, true);
     }
