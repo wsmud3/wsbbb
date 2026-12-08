@@ -409,7 +409,7 @@ FAMILY.prototype.finish_event = function (suc, target_fam) {
         time: this.temp["battle"].e,
         grade: 2,
         command: "领取战利品",
-        check: (me) => me.family === this,
+        check: (me) => me.family === this && me.level >= 5,   // 战利品只给武帝及以上；武帝以下要拿战利品只能亲自参战
         on_command: (me) => {
             // if (!suc) return me.send('你所在的门派没有在战争中取得优势，请再接再厉。');
             this.battle_settle(me)

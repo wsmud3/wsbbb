@@ -71,7 +71,7 @@ this.finish_event = function (suc, target_fam) {
         time: this.temp["battle"].e,
         grade: 2,
         command: "领取战利品",
-        check: (me) => me.family === this,
+        check: (me) => me.family === this && me.level >= 5,   // 战利品只给武帝及以上
         on_command: (me) => {
             this.battle_settle(me, suc, target_fam)
         }
