@@ -144,7 +144,7 @@ const temps = [
         }
     }, {
         title: "参加襄阳守卫战",
-        desc: "参加一次襄阳守卫战，并最少获得100的军功\n奖励：50000经验，50000潜能>",
+        desc: "参加一次襄阳守卫战，并最少获得100的军功\n奖励：50000经验，50000潜能",
         check: function (player) {
             if (player.query_temp('jg_week', 0) >= 100) {
                 return 2;
