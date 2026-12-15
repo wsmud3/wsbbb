@@ -101,9 +101,9 @@ UTIL = {
     C_STR: "零一二三四五六七八九",
     C_STR2: ["", "十", "百", "千", "万", "亿"],
     C_STR3: ["", "万", "亿"],
-    // 数量＋量词用：2 写「两」（两块、两张），其余同 to_c；序数（第二）仍用 to_c
+    // 数量＋量词用，目前与 to_c 相同（2 写「二」；写「两」会和量词「两」撞成「两两银子」，已改回）
     to_cn: function (num) {
-        return num == 2 ? "两" : UTIL.to_c(num);
+        return UTIL.to_c(num);
     },
     to_c: function (num) {
         if (!num) return "";
